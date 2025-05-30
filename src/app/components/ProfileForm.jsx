@@ -13,7 +13,11 @@ import {
     faChevronRight,
     faUserPlus,
     faCopy,
-    faTimes
+    faTimes,
+    faUserCircle,
+    faRupeeSign,
+    faRupee,
+    faIndianRupeeSign
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useRef, useState } from 'react';
 import BankForm from './BankForm';
@@ -205,7 +209,46 @@ const ProfileForm = () => {
             console.error('Failed to submit documents', err);
         }
     };
-    // console.log('Profile Data:', userData);
+    const infoItems = [
+        {
+            label: 'Mobile No.',
+            value: userData?.phone || 'John Doe',
+        },
+        {
+            label: 'Email',
+            value: userData?.email || 'john@example.com',
+        },
+        {
+            label: 'Manager Name',
+            value: (
+                <div className="flex items-center">
+                    <p className="text-sm font-medium text-gray-500">Not assigned yet</p>
+                    <button className="ml-2 text-gray-400 cursor-pointer">
+                        <FontAwesomeIcon icon={faInfoCircle} />
+                    </button>
+                </div>
+            ),
+        },
+        {
+            label: 'Refer and Earn',
+            value: (
+                <div className="flex items-center">
+                    <div className="flex items-center gap-2 mr-4">
+                        <FontAwesomeIcon icon={faUserCircle} />
+                        <span className="text-sm">0</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-sm">
+                        <span className="flex items-center justify-center w-4 h-4  text-[10px]">
+                            <FontAwesomeIcon icon={faIndianRupeeSign} className=' px-1' />
+                        </span>
+                        <span>0</span>
+                    </div>
+
+                </div>
+            ),
+        },
+    ];
+
     return (
 
         <>
@@ -213,9 +256,9 @@ const ProfileForm = () => {
                 activeTab === 'profile' && (
                     <>
                         <div>
-                            {kycStatus=="pending" && (
+                            {kycStatus == "pending" && (
                                 <div
-                                onClick={() => router.push('/agent/kyc')}
+                                    onClick={() => router.push('/agent/kyc')}
                                     className={`mb-4 px-4 py-3 rounded bg-[#FFFECB] text-[#E0AF12] border border-[#E0AF12]'
                                         flex items-center justify-between`}
                                     role="alert"
@@ -242,51 +285,37 @@ const ProfileForm = () => {
                                             <div className="w-24 h-24 bg-gray-400 rounded-full overflow-hidden">
                                                 {/* Profile image would go here */}
                                             </div>
-                                            <button className="absolute bottom-0 right-0 bg-white rounded-full p-1 shadow-md cursor-pointer">
-                                                <FontAwesomeIcon icon={faPen} className="text-gray-600 text-xs" />
+                                            <button className="absolute bottom-0 right-0 bg-primary-grey rounded-full shadow-md cursor-pointer">
+                                                <FontAwesomeIcon icon={faPen} className="text-gray-600 text-[10px] px-2 pt-1" />
                                             </button>
                                         </div>
-                                        <div className="ml-6">
-                                            <h2 className="text-xl font-semibold">{userData?.name || ""}</h2>
-                                            <p className="text-sm text-gray-500">Agent Code: {userData?.temp_id || ""}</p>
-                                            <span className="inline-block mt-2 px-3 py-1 bg-orange-100 text-orange-600 text-xs font-medium rounded-full">
-                                                KYC Pending
-                                            </span>
+                                        <div className="ml-6 flex gap-3">
+                                            <div>
+
+                                                <h2 className="text-xl font-semibold">{userData?.name || "John Doe"}</h2>
+                                                <p className="text-sm text-gray-500">Agent Code: {userData?.temp_id || "93930"}</p>
+                                            </div>
+                                            <div>
+                                                <span className="inline-block mt-2 px-3 py-1 orange-primary text-xs font-medium rounded-full">
+                                                    KYC Pending
+                                                </span>
+                                            </div>
+                                            
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-                                    <div>
-                                        <p className="text-sm text-gray-500 mb-1">Mobile No.</p>
-                                        <p className="text-sm font-medium">{userData?.phone || ""}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-gray-500 mb-1">Email</p>
-                                    <p className="text-sm font-medium">{userData?.email || ""}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-gray-500 mb-1">Manager Name</p>
-                                        <div className="flex items-center">
-                                            <p className="text-sm font-medium text-gray-500">Not assigned yet</p>
-                                            <button className="ml-2 text-gray-400 cursor-pointer">
-                                                <i className="fas fa-info-circle"></i>
-                                            </button>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+                                    {infoItems.map((item, index) => (
+                                        <div key={index}>
+                                            <p className="text-sm text-gray-500 mb-1">{item.label}</p>
+                                            {typeof item.value === 'string' ? (
+                                                <p className="text-sm font-medium">{item.value}</p>
+                                            ) : (
+                                                item.value
+                                            )}
                                         </div>
-                                    </div>
-                                    <div className="flex items-center">
-                                        <p className="text-sm text-gray-500 mr-4">Refer and Earn</p>
-                                        <div className="flex items-center">
-                                            <div className="flex items-center mr-4">
-                                                <i className="fas fa-circle text-xs mr-1 text-gray-300"></i>
-                                                <span className="text-sm">0</span>
-                                            </div>
-                                            <div className="flex items-center">
-                                                <i className="fas fa-circle text-xs mr-1 text-gray-300"></i>
-                                                <span className="text-sm">0</span>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    ))}
                                 </div>
                             </div>
 

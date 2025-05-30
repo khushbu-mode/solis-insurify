@@ -1,0 +1,34 @@
+// components/layouts/AuthLayout.jsx
+'use client';
+
+import React from "react";
+
+const AuthLayout = ({ children }) => {
+  const [leftContent, rightContent] = React.Children.toArray(children);
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Header */}
+      <header className="bg-white py-4 px-6 shadow-sm">
+        <div className="flex items-center px-6 font-bold text-purple-700">
+          <img src="/logo/Insurify_logo.png" alt="My Logo" height={40} />
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="h-[90vh] grid grid-cols-1 lg:grid-cols-2">
+        {/* Left */}
+        <div className="hidden lg:flex items-center justify-center p-8 bg-[#D9D9D9]">
+          <div className="max-w-md mx-auto">{leftContent}</div>
+        </div>
+
+        {/* Right */}
+        <div className="flex items-center justify-center p-8 bg-primary-grey">
+          {rightContent}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default AuthLayout;

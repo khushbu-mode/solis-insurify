@@ -1,27 +1,80 @@
 'use client';
+
+import { useState, useRef, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 
-const Header = () => (
-    <header className="bg-white shadow-sm flex justify-between items-center z-20 px-6 py-3">
-        <div className="flex items-center">
-            {/* Replace with a reusable Logo component */}
-            <span className="font-bold text-xl text-purple-700">LOGO</span>
-        </div>
-        <div className="flex items-center">
-            <button className="mr-4 relative cursor-pointer">
-                <FontAwesomeIcon icon={faBell} className="text-gray-600 text-xl" />
-            </button>
-            <div className="flex items-center cursor-pointer">
-                <div className="w-10 h-10 bg-gray-400 rounded-full overflow-hidden mr-2"></div>
-                <div className="mr-2">
-                    <div className="text-sm font-medium">John Doe</div>
-                    <div className="text-xs text-gray-500">Agent (DP - 3421061)</div>
-                </div>
-                <FontAwesomeIcon icon={faChevronDown} className="text-gray-500 text-xs" />
+const Header = () => {
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const dropdownRef = useRef(null);
+
+    const handleClickOutside = (event) => {
+        if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+            setIsDropdownOpen(false);
+        }
+    };
+
+    useEffect(() => {
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
+    // Dropdown menu items config
+    const dropdownItems = [
+        { label: 'Go to my profile', onClick: () => console.log('Profile clicked') },
+        { label: 'POSP Certification', onClick: () => console.log('POSP clicked') },
+        { label: 'KYC', onClick: () => console.log('KYC clicked') },
+        { label: 'Log out', onClick: () => console.log('Logout clicked') },
+    ];
+
+    return (
+       <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-6 py-3">
+
+            <div className="flex items-center">
+                {/* <span className="font-bold text-xl text-purple-700">LOGO</span> */}
             </div>
-        </div>
-    </header>
-);
+
+            <div className="flex items-center relative" ref={dropdownRef}>
+                <button className="mr-4 relative cursor-pointer">
+                    <FontAwesomeIcon icon={faBell} className="text-gray-600 text-xl" />
+                </button>
+
+                <div
+                    className="flex items-center cursor-pointer"
+                    onClick={() => setIsDropdownOpen((prev) => !prev)}
+                >
+                    <div className="w-10 h-10 bg-gray-400 rounded-full overflow-hidden mr-2"></div>
+                    <div className="mr-2">
+                        <div className="text-sm font-medium">John Doe</div>
+                        <div className="text-xs text-gray-500">Agent (DP - 3421061)</div>
+                    </div>
+                    <FontAwesomeIcon icon={faChevronDown} className="text-gray-500 text-xs" />
+                </div>
+
+                {isDropdownOpen && (
+                    <div className="absolute right-0 top-14 bg-white rounded-lg shadow-md w-52">
+                        <ul className="py-2 text-sm text-gray-700">
+                            {dropdownItems.map((item, index) => (
+                                <li key={index}>
+                                    <button
+                                        onClick={item.onClick}
+                                        className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                    >
+                                        {item.label}
+                                    </button>
+                                    {index < dropdownItems.length - 1 && (
+                                        <hr className="border-gray-200" />
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </div>
+        </header>
+    );
+};
 
 export default Header;

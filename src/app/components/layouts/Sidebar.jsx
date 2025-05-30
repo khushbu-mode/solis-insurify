@@ -14,7 +14,7 @@ const menuItems = [
 ];
 
 const Sidebar = () => (
-    <aside className="w-64 bg-white shadow-sm h-[100vh] fixed z-10 left-0 top-0">
+    <aside className="w-64 bg-white shadow-sm h-[100vh] fixed z-30 left-0 top-0">
         <nav className="py-4">
             <ul>
                 <li>

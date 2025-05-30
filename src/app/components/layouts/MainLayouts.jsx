@@ -15,7 +15,7 @@ const MainLayout = ({ children }) => {
               <Sidebar/>
 
                 {/* Main Content */}
-                <main className="ml-64 flex-1 p-6">
+                <main className="ml-64 flex-1 p-6 bg-primary-grey">
                     {children}
                 </main>
             </div>
