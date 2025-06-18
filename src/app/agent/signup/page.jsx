@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import AuthLayout from 'src/app/components/layouts/AuthLayout';
+import AuthLayout from '../../../components/layouts/AuthLayout';
 
 const signup = () => {
   const router = useRouter();

@@ -1,8 +1,5 @@
 'use client';
 
-import React, { useState } from 'react';
-import ProfileForm from '../../components/ProfileForm';
-import BankForm from '../../components/BankForm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowRight,
@@ -16,7 +13,7 @@ import {
   faGraduationCap,
   faQuestionCircle
 } from '@fortawesome/free-solid-svg-icons';
-import KycVerify from '../../components/KycVerify';
+import KycVerify from '../../../components/KycVerify';
 
 
 const profile = () => {

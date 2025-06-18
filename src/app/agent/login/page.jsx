@@ -3,20 +3,41 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { loginUser } from '../../lib/redux/agent/Auth/loginSlice';
-import Loader from '../../components/Loader';
-import AuthLayout from '../../components/layouts/AuthLayout';
+import Loader from '../../../components/Loader';
+import AuthLayout from '../../../components/layouts/AuthLayout';
+import {useLoginUserMutation} from '../../../lib/redux/services/authApi';
+import BlueButton from '../../../components/custom/BlueButton';
 
 const Login = () => {
   const [phoneno, setPhoneno] = useState('');
-  const { loading, error } = useSelector((state) => state.login);
-  const dispatch = useDispatch();
   const router = useRouter();
+  const dispatch = useDispatch();
 
-  const handleSubmit = (e) => {
+  const [login, { data, isLoading, error, isSuccess }] = useLoginUserMutation();
+
+  const handleSubmit = async (e) => {
+    const encoded = btoa(phoneno);
+
+       router.push(`/agent/verify-otp?phone=${encodeURIComponent(encoded)}`);
+      
+      return
+
     e.preventDefault();
-    dispatch(loginUser({ phone: Number(phoneno), role: 'agent' }));
+    try {
+      const result = await login({ phone: Number(phoneno), role: 'agent' }).unwrap();
+
+      console.log('Login successful:', result);
+      // Optional: store user/token in Redux
+      dispatch(authDetails({ user: result.user, token: result.token }));
+
+      // Redirect or do something after login
+      router.push('/agent/verify-otp'); // or wherever you want
+    } catch (err) {
+      console.log('Login failed:', err);
+    }
   };
+
+  console.log("error check",error)
 
   return (
     <>
@@ -43,19 +64,14 @@ const Login = () => {
               value={phoneno}
               onChange={(e) => setPhoneno(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              required
+              // required
             />
           </div>
 
-          <button
-            onClick={handleSubmit}
-            disabled={!phoneno}
-            className={`w-full ${!phoneno ? 'bg-gray-400 cursor-not-allowed' : 'bg-primary'} text-white py-2 px-4 rounded-md hover:bg-gray-400 transition-colors duration-300`}
-          >
-            Get OTP
-          </button>
+          
+          <BlueButton onClickFn={handleSubmit} isDisabled={!phoneno} text={'Get OTP'}/>
 
-          {error && <p className="text-red-600 mt-4">{error}</p>}
+          {error && <p className="text-red-600 mt-4">Failed to login!</p>}
 
           <div className="mt-6 text-center">
             <span className="text-gray-600">Don’t have an account?</span>{' '}
@@ -66,7 +82,7 @@ const Login = () => {
         </div>
       </AuthLayout>
 
-      {loading && <Loader />}
+      {isLoading && <Loader />}
     </>
   );
 };

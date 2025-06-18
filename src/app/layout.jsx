@@ -1,5 +1,5 @@
 import './globals.css';
-import ReduxProvider from './lib/redux/ReduxProvider';
+import ReduxProvider from './../lib/redux/ReduxProvider';
 import "../app/fontawesome"; 
 
 export const metadata = {
