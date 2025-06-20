@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import Loader from '../../../components/Loader';
 import AuthLayout from '../../../components/layouts/AuthLayout';
-import {useLoginUserMutation} from '../../../lib/redux/services/authApi';
+import { useLoginUserMutation } from '../../../redux/api/authApi';
 import BlueButton from '../../../components/custom/BlueButton';
 
 const Login = () => {
@@ -15,29 +15,33 @@ const Login = () => {
 
   const [login, { data, isLoading, error, isSuccess }] = useLoginUserMutation();
 
+  
   const handleSubmit = async (e) => {
-    const encoded = btoa(phoneno);
-
-       router.push(`/agent/verify-otp?phone=${encodeURIComponent(encoded)}`);
-      
-      return
-
     e.preventDefault();
+
+    if (!phoneno || phoneno.length !== 10) {
+      alert('Please enter a valid 10-digit phone number');
+      return;
+    }
+
     try {
-      const result = await login({ phone: Number(phoneno), role: 'agent' }).unwrap();
+      const result = await login({ mobile: phoneno }).unwrap();
 
       console.log('Login successful:', result);
-      // Optional: store user/token in Redux
-      dispatch(authDetails({ user: result.user, token: result.token }));
 
-      // Redirect or do something after login
-      router.push('/agent/verify-otp'); // or wherever you want
+      // Optionally: dispatch to Redux
+      // dispatch(authDetails({ user: result.user, token: result.token }));
+
+      // Encode phone number and redirect to verify page
+      const encoded = btoa(phoneno);
+      router.push(`/agent/otp?phone=${encoded}&pgFrom=login`);
     } catch (err) {
-      console.log('Login failed:', err);
+      console.error('Login failed:', err);
     }
   };
 
-  console.log("error check",error)
+
+  console.log("error check", error)
 
   return (
     <>
@@ -64,12 +68,12 @@ const Login = () => {
               value={phoneno}
               onChange={(e) => setPhoneno(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              // required
+            // required
             />
           </div>
 
-          
-          <BlueButton onClickFn={handleSubmit} isDisabled={!phoneno} text={'Get OTP'}/>
+
+          <BlueButton onClickFn={handleSubmit} isDisabled={!phoneno} text={'Get OTP'} />
 
           {error && <p className="text-red-600 mt-4">Failed to login!</p>}
 

@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import Loader from '../../../components/Loader';
 import AuthLayout from '../../../components/layouts/AuthLayout';
-import { useLoginUserMutation } from '../../../lib/redux/services/authApi'
+import { useLoginUserMutation } from '../../../redux/api/authApi'
 import BlueButton from '../../../components/custom/BlueButton';
 import { useSearchParams } from 'next/navigation';
 

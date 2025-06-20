@@ -10,21 +10,31 @@ export const authApi = createApi({
   endpoints: (builder) => ({
     // 🔐 Login (via phone + role)
     loginUser: builder.mutation({
-      query: ({ phone, role }) => ({
-        url: '/auth/login',
+      query: ({ mobile }) => ({
+        url: '/auth/send-otp-login',
         method: 'POST',
-        body: { phone, role },
+        body: { mobile },
       }),
     }),
 
     //OTP verification
     verifyOtp: builder.mutation({
-      query: ({ phone, otp, role }) => ({
-        url: '/auth/verify-otp',
+      query: ({otp}) => ({
+        url: '/auth/verify-otp-signup',
         method: 'POST',
-        body: { phone, otp, role },
+        body: { otp},
       }),
     }),
+
+    //OTP verification
+    verifyOtpLogin: builder.mutation({
+      query: ({ mobile, otp}) => ({
+        url: '/auth/verify-otp-login',
+        method: 'POST',
+        body: { mobile, otp },
+      }),
+    }),
+
 
     // Resend OTP
     resendOtp: builder.mutation({
@@ -35,14 +45,16 @@ export const authApi = createApi({
       }),
     }),
 
+
     // signup new agent
     signup: builder.mutation({
-      query: ({ name, email, phone, password, role }) => ({
-        url: '/auth/signup',
+      query: ({ firstName, lastName, mobile, email, password }) => ({
+        url: '/auth/send-otp-signup',
         method: 'POST',
-        body: { name, email, phone, password, role },
+        body: { firstName, lastName, mobile, email, password },
       }),
     }),
+
 
     // 🚪 Logout
     logout: builder.mutation({
@@ -57,6 +69,7 @@ export const authApi = createApi({
 export const {
   useLoginUserMutation,
   useVerifyOtpMutation,
+  useVerifyOtpLoginMutation,
   useResendOtpMutation,
   useSignupMutation,
   useLogoutMutation,
