@@ -1,9 +1,35 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 
 import React, { useState } from 'react';
+import { CheckCircle, Circle } from "lucide-react";
+
 
 const ProfileAgent = () => {
   const [activeTab, setActiveTab] = useState('profile');
+
+  const activities = [
+    {
+      date: "05-01-2025",
+      time: "10:00 AM",
+      title: "Fill Details",
+      message: "You have successfully done",
+      completed: true,
+    },
+    {
+      date: "05-01-2025",
+      time: "10:10 AM",
+      title: "Bank Details",
+      message: "You have submit the bank details successfully",
+      completed: true,
+    },
+    {
+      date: "05-01-2025",
+      time: "10:10 AM",
+      title: "KYC Document",
+      message: "Document pending kindly upload your KYC Document",
+      completed: false,
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-gray-100 flex justify-center">
@@ -14,17 +40,17 @@ const ProfileAgent = () => {
         </div>
 
         {/* Main Content */}
-        <div className="flex flex-col md:flex-row gap-6 px-4">
+        <div className="flex flex-col md:flex-row gap-4 px-4">
           {/* Left Column */}
-          <div className="w-full md:w-2/5 space-y-6">
+          <div className="w-full md:w-2/5 space-y-2">
             {/* Profile Card */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                   <div className="relative">
-                    <img 
-                      src="https://readdy.ai/api/search-image?query=professional%20headshot%20of%20an%20Indian%20man%20in%20business%20attire%20with%20a%20friendly%20smile%2C%20professional%20lighting%2C%20neutral%20background%2C%20high%20quality%20portrait%20photograph&width=100&height=100&seq=1&orientation=squarish" 
-                      alt="Profile" 
+                    <img
+                      src="https://readdy.ai/api/search-image?query=professional%20headshot%20of%20an%20Indian%20man%20in%20business%20attire%20with%20a%20friendly%20smile%2C%20professional%20lighting%2C%20neutral%20background%2C%20high%20quality%20portrait%20photograph&width=100&height=100&seq=1&orientation=squarish"
+                      alt="Profile"
                       className="w-16 h-16 rounded-full object-cover"
                     />
                   </div>
@@ -46,78 +72,54 @@ const ProfileAgent = () => {
                   <h2 className="text-lg font-bold text-gray-800">Relationship Manager</h2>
                   <p className="text-gray-600">Rahul Sharma</p>
                 </div>
-                <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer !rounded-button whitespace-nowrap">
+                <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center
+                
+                 cursor-pointer !rounded-button whitespace-nowrap">
                   <i className="fas fa-phone-alt text-white"></i>
                 </button>
               </div>
             </div>
 
             {/* Activity History Card */}
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <h2 className="text-lg font-bold text-gray-800 mb-4">Activity History</h2>
-              
-              <div className="space-y-6">
-                {/* Activity Item 1 */}
-                <div className="flex">
-                  <div className="mr-4 flex flex-col items-center">
-                    <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
-                      <i className="fas fa-check text-orange-500"></i>
-                    </div>
-                    <div className="h-full w-0.5 bg-gray-200 my-1"></div>
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-orange-500 font-medium">05-01-2025</p>
-                    <p className="text-gray-500 text-sm">10:00 AM</p>
-                    <div className="mt-1">
-                      <h3 className="text-gray-800 font-medium">Fill Details</h3>
-                      <p className="text-gray-600 text-sm">You have successfully done</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <button className="text-blue-500 cursor-pointer !rounded-button whitespace-nowrap">
-                      <i className="fas fa-plus-circle"></i>
-                    </button>
-                  </div>
-                </div>
+            <div className="w-full  bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+              <h2 className="text-[17px] font-semibold text-gray-800 mb-4">Activity History</h2>
 
-                {/* Activity Item 2 */}
-                <div className="flex">
-                  <div className="mr-4 flex flex-col items-center">
-                    <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
-                      <i className="fas fa-check text-orange-500"></i>
-                    </div>
-                    <div className="h-full w-0.5 bg-gray-200 my-1"></div>
+              {activities.map((item, index) => (
+                <div key={index} className="flex items-start gap-3 mb-4">
+                  <div className="pt-1">
+                    {item.completed ? (
+                      <svg className="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
+                      </svg>
+                    ) : (
+                      <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
+                      </svg>
+                    )}
                   </div>
-                  <div className="flex-1">
-                    <p className="text-orange-500 font-medium">05-01-2025</p>
-                    <p className="text-gray-500 text-sm">10:10 AM</p>
-                    <div className="mt-1">
-                      <h3 className="text-gray-800 font-medium">Bank Details</h3>
-                      <p className="text-gray-600 text-sm">You have submit the bank details successfully</p>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Activity Item 3 */}
-                <div className="flex">
-                  <div className="mr-4 flex flex-col items-center">
-                    <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-                      <i className="fas fa-circle text-gray-400 text-xs"></i>
+                  <div className="flex-1 grid grid-cols-10 gap-4 pb-3 border-b border-gray-200">
+                    {/* Left Side - 3/10 (~30%) */}
+                    <div className="col-span-3">
+                      <div className="text-sm text-orange-500 leading-none">{item.date}</div>
+                      <div className="text-sm text-gray-400 mb-1">{item.time}</div>
                     </div>
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-orange-500 font-medium">05-01-2025</p>
-                    <p className="text-gray-500 text-sm">10:10 AM</p>
-                    <div className="mt-1">
-                      <h3 className="text-gray-800 font-medium">KYC Document</h3>
-                      <p className="text-gray-600 text-sm">Document pending kindly upload your KYC Document</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
 
-              <button className="mt-6 w-full py-3 bg-gray-300 text-gray-700 rounded-md flex items-center justify-center cursor-pointer !rounded-button whitespace-nowrap">
-                <i className="fas fa-plus mr-2"></i>
+                    {/* Right Side - 7/10 (~70%) */}
+                    <div className="col-span-7">
+                      <div className="text-sm font-semibold text-gray-800">{item.title}</div>
+                      <div className="text-xs text-gray-600">{item.message}</div>
+                    </div>
+                  </div>
+
+
+                </div>
+              ))}
+
+              <button className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 text-sm text-gray-500 border border-gray-300 bg-gray-100 rounded-xl hover:bg-gray-200 transition">
+                <span className="text-lg font-bold">+</span>
                 Start Selling
               </button>
             </div>
