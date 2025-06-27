@@ -1,41 +1,22 @@
-// The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
+'use client'
 
 import React, { useState } from 'react';
-import { CheckCircle, Circle } from "lucide-react";
+import { CheckCircle, Circle, Pencil, Phone, Settings, User } from "lucide-react";
+import ActivityHistory from './agent/ActivityHistory';
+import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 
-const ProfileAgent = () => {
-  const [activeTab, setActiveTab] = useState('profile');
 
-  const activities = [
-    {
-      date: "05-01-2025",
-      time: "10:00 AM",
-      title: "Fill Details",
-      message: "You have successfully done",
-      completed: true,
-    },
-    {
-      date: "05-01-2025",
-      time: "10:10 AM",
-      title: "Bank Details",
-      message: "You have submit the bank details successfully",
-      completed: true,
-    },
-    {
-      date: "05-01-2025",
-      time: "10:10 AM",
-      title: "KYC Document",
-      message: "Document pending kindly upload your KYC Document",
-      completed: false,
-    },
-  ];
+const ProfileAgent = ({profileData}) => {
+  const router = useRouter();
+
 
   return (
-    <div className="min-h-screen bg-gray-100 flex justify-center">
+    <div className="min-h-screen bg-gray-100 flex justify-center mt-12">
       <div className="w-full max-w-7xl bg-gray-100 min-h-[1024px] pb-10">
         {/* Header */}
-        <div className="w-full border-b border-blue-500 py-4 mb-6">
+        <div className="w-full border-b border-blue-500 py-2 mb-6 ">
           <h1 className="text-2xl font-semibold text-gray-800 px-4">Profile</h1>
         </div>
 
@@ -55,12 +36,12 @@ const ProfileAgent = () => {
                     />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-gray-800">Tarun Kumar</h2>
-                    <p className="text-gray-600 text-sm">Agent (ID - 3421061)</p>
+                    <h2 className="text-xl font-bold text-gray-800">{profileData?.firstName}{"  "} {profileData?.lastName}</h2>
+                    <p className="text-gray-600 text-sm">Agent ({profileData?.agentId})</p>
                   </div>
                 </div>
-                <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer !rounded-button whitespace-nowrap">
-                  <i className="fas fa-pencil-alt text-white"></i>
+                <button onClick={() => { router.push('/agent/edit-profile') }} className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer !rounded-button whitespace-nowrap">
+                  <Pencil className='text-white' />
                 </button>
               </div>
             </div>
@@ -72,67 +53,27 @@ const ProfileAgent = () => {
                   <h2 className="text-lg font-bold text-gray-800">Relationship Manager</h2>
                   <p className="text-gray-600">Rahul Sharma</p>
                 </div>
-                <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center
+                <button onClick={() => { }} className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center
                 
                  cursor-pointer !rounded-button whitespace-nowrap">
-                  <i className="fas fa-phone-alt text-white"></i>
+                  <Phone className='text-white' />
                 </button>
               </div>
             </div>
 
             {/* Activity History Card */}
-            <div className="w-full  bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-              <h2 className="text-[17px] font-semibold text-gray-800 mb-4">Activity History</h2>
-
-              {activities.map((item, index) => (
-                <div key={index} className="flex items-start gap-3 mb-4">
-                  <div className="pt-1">
-                    {item.completed ? (
-                      <svg className="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
-                      </svg>
-                    ) : (
-                      <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
-                      </svg>
-                    )}
-                  </div>
-
-                  <div className="flex-1 grid grid-cols-10 gap-4 pb-3 border-b border-gray-200">
-                    {/* Left Side - 3/10 (~30%) */}
-                    <div className="col-span-3">
-                      <div className="text-sm text-orange-500 leading-none">{item.date}</div>
-                      <div className="text-sm text-gray-400 mb-1">{item.time}</div>
-                    </div>
-
-                    {/* Right Side - 7/10 (~70%) */}
-                    <div className="col-span-7">
-                      <div className="text-sm font-semibold text-gray-800">{item.title}</div>
-                      <div className="text-xs text-gray-600">{item.message}</div>
-                    </div>
-                  </div>
-
-
-                </div>
-              ))}
-
-              <button className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 text-sm text-gray-500 border border-gray-300 bg-gray-100 rounded-xl hover:bg-gray-200 transition">
-                <span className="text-lg font-bold">+</span>
-                Start Selling
-              </button>
-            </div>
+            <ActivityHistory />
           </div>
 
           {/* Right Column */}
-          <div className="w-full md:w-3/5">
+          <div className="w-full md:w-3/5 h-full">
             <div className="bg-white rounded-lg shadow-sm">
               {/* Bank Details */}
-              <div className="border-b border-gray-100">
+              <div className="border-b border-gray-100" onClick={() => { router.push('/agent/bank-details') }}>
                 <div className="flex items-center p-4 cursor-pointer">
                   <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
-                    <i className="fas fa-user text-gray-500"></i>
+                    <User />
+
                   </div>
                   <div className="flex-1">
                     <h3 className="text-gray-800 font-medium">Bank Details</h3>
@@ -146,10 +87,11 @@ const ProfileAgent = () => {
               </div>
 
               {/* KYC Documents */}
-              <div className="border-b border-gray-100">
+              <div className="border-b border-gray-100" onClick={() => { router.push('/agent/kyc-verification') }}>
                 <div className="flex items-center p-4 cursor-pointer">
                   <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
-                    <i className="fas fa-id-card text-gray-500"></i>
+                    <User />
+
                   </div>
                   <div className="flex-1">
                     <h3 className="text-gray-800 font-medium">KYC Documents</h3>
@@ -163,10 +105,11 @@ const ProfileAgent = () => {
               </div>
 
               {/* POSP Certification */}
-              <div className="border-b border-gray-100">
+              <div className="border-b border-gray-100" onClick={() => { router.push('/agent/posp-certification') }}>
                 <div className="flex items-center p-4 cursor-pointer">
                   <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
-                    <i className="fas fa-certificate text-gray-500"></i>
+                    <User />
+
                   </div>
                   <div className="flex-1">
                     <h3 className="text-gray-800 font-medium">POSP Certification</h3>
@@ -179,10 +122,10 @@ const ProfileAgent = () => {
               </div>
 
               {/* Edit Profile */}
-              <div className="border-b border-gray-100">
+              <div className="border-b border-gray-100" onClick={() => { router.push('/agent/edit-profile') }}>
                 <div className="flex items-center p-4 cursor-pointer">
                   <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
-                    <i className="fas fa-user-edit text-gray-500"></i>
+                    <User />
                   </div>
                   <div className="flex-1">
                     <h3 className="text-gray-800 font-medium">Edit Profile</h3>
@@ -198,7 +141,7 @@ const ProfileAgent = () => {
               <div>
                 <div className="flex items-center p-4 cursor-pointer">
                   <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
-                    <i className="fas fa-cog text-gray-500"></i>
+                    <Settings />
                   </div>
                   <div className="flex-1">
                     <h3 className="text-gray-800 font-medium">Settings</h3>

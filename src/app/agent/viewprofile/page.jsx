@@ -2,10 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 
-import ViewProfile from '../../components/ViewProfile';
+import ViewProfile from '../../../components/ViewProfile';
 import axios from 'axios';
-import Loader from '../../components/Loader';
-import MainLayout from '../../components/layouts/MainLayouts';
+import MainLayout from '../../../components/layouts/MainLayouts';
 
 const viewprofile = () => {
 

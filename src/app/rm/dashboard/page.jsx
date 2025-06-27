@@ -12,6 +12,7 @@ import {
     faQuestionCircle,
     faChevronRight
 } from '@fortawesome/free-solid-svg-icons';
+import Dashboard from '@components/agent/Dashboard';
 
 
 const App = () => {

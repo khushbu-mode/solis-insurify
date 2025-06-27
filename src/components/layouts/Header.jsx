@@ -6,7 +6,7 @@ import { faBell, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 
 
 
-const Header = () => {
+const Header = ({ sellFunc }) => {
 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
@@ -33,13 +33,19 @@ const Header = () => {
     ];
 
     return (
-        <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-6 py-3">
+        <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-8 py-3">
 
             <div className="flex items-center">
-                {/* <span className="font-bold text-xl text-purple-700">LOGO</span> */}
+                <a href="/" className="flex items-center font-bold text-purple-700">
+                    <img src="/logo/Insurify_logo.png" alt="My Logo" height={30} />
+                </a>
             </div>
 
             <div className="flex items-center relative" ref={dropdownRef}>
+                {
+                    sellFunc &&
+                    <SellButton sellFunc={sellFunc} />
+                }
                 <button className="mr-4 relative cursor-pointer">
                     <FontAwesomeIcon icon={faBell} className="text-gray-600 text-xl" />
                 </button>
@@ -80,10 +86,24 @@ const Header = () => {
                         </div>
                     )
                 }
-                 
+
             </div>
         </header>
     );
 };
 
 export default Header;
+
+
+import { CirclePlus, Plus } from 'lucide-react';
+
+const SellButton = ({ sellFunc }) => {
+    return (
+        <button onClick={sellFunc} className="flex items-center gap-1 bg-orange-500 mx-3 hover:bg-orange-600 text-white text-lg font-medium px-4 py-2 rounded-md transition">
+            <CirclePlus />
+            Sell
+        </button>
+    );
+};
+
+

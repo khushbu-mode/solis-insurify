@@ -6,11 +6,15 @@ import MainLayout from '../../../components/layouts/MainLayouts';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import ProfileAgent from '../../../components/ProfileAgent';
+import { useGetProfileAgentQuery } from '../../../redux/api/profileApi';
 
 
 
 const Profile = () => {
   const router = useRouter();
+  const { data: profile, isLoading, error } = useGetProfileAgentQuery();
+  
+          console.log("data check",profile)
 
   useEffect(() => {
     const token = Cookies.get('authToken');
@@ -27,7 +31,7 @@ const Profile = () => {
   return (
    <MainLayout>
       {/* <ProfileForm /> */}
-      <ProfileAgent/>
+      <ProfileAgent profileData={profile}/>
     </MainLayout>
   );
 };

@@ -4,12 +4,12 @@ import Header from '../../components/layouts/Header';
 import Sidebar from '../../components/layouts/Sidebar';
 
 
-const MainLayout = ({ children }) => {
+const MainLayout = ({ children,sellFunc }) => {
 
     return (
         <div className="min-h-screen">
             {/* Header */}
-           <Header />
+           <Header sellFunc={sellFunc}/>
             <div className="flex">
                 {/* Sidebar */}
               <Sidebar/>
