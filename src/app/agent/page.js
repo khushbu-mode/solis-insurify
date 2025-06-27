@@ -1,5 +1,5 @@
 'use client';
-import MainLayout from "@components/layouts/MainLayouts";
+import MainLayout from "../../components/layouts/MainLayouts";
 import Dashboard from "../../components/agent/Dashboard";
 
 

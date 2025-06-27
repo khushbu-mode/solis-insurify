@@ -1,6 +1,5 @@
 import React from 'react';
 import { Card, CardContent } from '../ui/Card';
-import { Button } from '../ui/button';
 import { BarChart2, ArrowUpRight } from 'lucide-react';
 import { useGetProfileAgentQuery } from '../../redux/api/profileApi';
 
