@@ -1,6 +1,6 @@
 'use client';
 import MainLayout from "@components/layouts/MainLayouts";
-import Dashboard from "../../components/agent/Dashboard"
+import Dashboard from "../../components/agent/Dashboard";
 
 
 const AgentDashboard = () => {
