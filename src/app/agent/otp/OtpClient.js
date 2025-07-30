@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AuthLayout from '@components/layouts/AuthLayout';
-import { useVerifyOtpLoginMutation, useVerifyOtpMutation } from '../../../redux/api/authApi';
+import { useVerifyOtpLoginMutation, useVerifyOtpMutation, useSignupMutation } from '../../../redux/api/authApi';
 import Cookies from 'js-cookie';
 
 const OtpClient = () => {
@@ -11,30 +11,42 @@ const OtpClient = () => {
   const searchParams = useSearchParams();
 
   const [otp, setOtp] = useState('');
-  const [countdown, setCountdown] = useState(30);
-  const [isResendActive, setIsResendActive] = useState(false);
+  const [countdown, setCountdown] = useState(0); // Initially 0 (no auto-start)
+  const [isResendActive, setIsResendActive] = useState(true);
+  const [resendOtp] = useSignupMutation(); // <- use signup for resend
+  const [signup, { isLoading: isResending }] = useSignupMutation();
+  const [resendError, setResendError] = useState('');
 
   const [verifyOtp, { isLoading }] = useVerifyOtpMutation();
   const [verifyOtpLogin, { isLoading: isLoadingLogin }] = useVerifyOtpLoginMutation();
 
-  const mobile = atob(searchParams.get('phone') || '') || '';
+  const mobile = atob(searchParams.get('mobile') || '') || '';
   const pgFrom = searchParams.get('pgFrom') || '';
 
+  const formDataFromStorage = JSON.parse(sessionStorage.getItem('signupFormData'));
+  // console.log('Form Data from Storage:', formDataFromStorage);
+
+  // Timer effect
   useEffect(() => {
-    if (countdown > 0 && !isResendActive) {
-      const timer = setTimeout(() => {
-        setCountdown((prev) => prev - 1);
-      }, 1000);
-      return () => clearTimeout(timer);
-    } else if (countdown === 0 && !isResendActive) {
+    let timer;
+    if (countdown > 0) {
+      timer = setTimeout(() => setCountdown((prev) => prev - 1), 1000);
+    } else if (countdown === 0) {
       setIsResendActive(true);
     }
-  }, [countdown, isResendActive]);
+    return () => clearTimeout(timer);
+  }, [countdown]);
 
-  const handleResendOTP = () => {
-    if (isResendActive) {
+  const handleResendOTP = async () => {
+    try {
+      await signup(formDataFromStorage).unwrap();
+
       setCountdown(30);
       setIsResendActive(false);
+      setResendError('');
+    } catch (err) {
+      console.error('Resend OTP failed:', err);
+      setResendError(err?.data?.message || 'Failed to resend OTP');
     }
   };
 
@@ -45,15 +57,12 @@ const OtpClient = () => {
     }
 
     try {
-      let response;
-      if (pgFrom === 'login') {
-        response = await verifyOtpLogin({ otp }).unwrap();
-      } else {
-        response = await verifyOtp({ otp }).unwrap();
-      }
+      const response =
+        pgFrom === 'login'
+          ? await verifyOtpLogin({ otp }).unwrap()
+          : await verifyOtp({ otp }).unwrap();
 
       const token = response?.access_token;
-
       if (!token) {
         alert('Verification failed. No token received.');
         return;
@@ -68,6 +77,9 @@ const OtpClient = () => {
       router.push('/agent/profile');
     } catch (error) {
       console.error('OTP verification failed:', error);
+      // ✅ Safely extract and show API error message
+      const apiMessage = error?.data?.message || 'Something went wrong. Please try again.';
+      alert(apiMessage);
     }
   };
 
@@ -84,10 +96,12 @@ const OtpClient = () => {
           <h1 className="text-2xl font-semibold text-gray-800 mb-4">Verify your mobile number</h1>
           <p className="text-gray-600 mb-6">
             We've sent an OTP to {mobile}{' '}
-            <a href="#" className="text-blue-600 hover:text-blue-800 cursor-pointer">Change number</a>
+            <a onClick={() => router.push('/agent/signup')} className="text-blue-600 hover:text-blue-800 cursor-pointer">
+              Change number
+            </a>
           </p>
 
-          <div className="mb-6">
+          <div className="mb-6 text-gray-700">
             <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">Enter OTP</label>
             <input
               type="text"
@@ -111,10 +125,10 @@ const OtpClient = () => {
             <p className="text-gray-700 mb-2">Didn't receive the OTP?</p>
             <button
               onClick={handleResendOTP}
-              className={`text-sm ${isResendActive ? 'text-blue-600 hover:text-blue-800 cursor-pointer' : 'text-gray-500'}`}
               disabled={!isResendActive}
+              className={`text-sm ${isResendActive ? 'text-blue-600 hover:text-blue-800' : 'text-gray-400'}`}
             >
-              Resend OTP {!isResendActive && `in ${countdown} second${countdown !== 1 ? 's' : ''}`}
+              Resend OTP {!isResendActive && `in ${countdown}s`}
             </button>
           </div>
 

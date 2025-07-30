@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { CustomDropdown, CustomTextInput } from './custom/CustomInputs';
+import { useRouter } from 'next/navigation';
 
 const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
   const [documentName, setDocumentName] = useState('');
   const [showBankOptions, setShowBankOptions] = useState(false);
+  const router = useRouter();
+
 
   const bankOptions = [
     'State Bank of India',
@@ -30,6 +33,30 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
     setShowBankOptions(false);
   };
 
+  const handleSubmit = () => {
+    // Validate and submit bank details
+    if (
+      !bankDetails.accountHolderName ||
+      !bankDetails.selectedBank ||
+      !bankDetails.accountNumber ||
+      !bankDetails.reTypeAccountNumber ||
+      !bankDetails.ifscCode ||
+      !bankDetails.branchAddress
+    ) {
+      alert('Please fill all required fields');
+      return;
+    }
+
+    if (bankDetails.accountNumber !== bankDetails.reTypeAccountNumber) {
+      alert('Account numbers do not match');
+      return;
+    }
+
+    // Submit logic here
+    console.log('Bank details submitted:', bankDetails);
+    setActiveTab('profile'); // Navigate back to profile tab after submission
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto">
@@ -39,7 +66,7 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
             <p className="text-gray-600 mb-6">
               Submitting correct bank details is important before carrying out any transactions on the platform
             </p>
-            <div className="space-y-6">
+            <div className="space-y-6 text-gray-900!">
               <CustomTextInput
                 label="Account Holder Name"
                 name="accountHolderName"
@@ -49,37 +76,6 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
                 required
               />
 
-              {/* Custom Select Dropdown */}
-              {/* <div className="relative">
-                <label htmlFor="selectBank" className="block text-sm font-medium text-gray-700 mb-1">
-                  Select Bank<span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setShowBankOptions(!showBankOptions)}
-                    className="!rounded-button whitespace-nowrap w-full px-4 py-3 text-left border border-gray-300 rounded-md bg-white text-sm cursor-pointer flex justify-between items-center"
-                  >
-                    <span className={`text-gray-500`}>
-                      {bankDetails.selectedBank || 'Select'}
-                    </span>
-                    <i className={`fas fa-chevron-${showBankOptions ? 'up' : 'down'} text-gray-400`}></i>
-                  </button>
-                  {showBankOptions && (
-                    <div className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md py-1 text-sm">
-                      {bankOptions.map((bank, index) => (
-                        <div
-                          key={index}
-                          onClick={() => handleSelectBank(bank)}
-                          className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                        >
-                          {bank}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div> */}
 
               <CustomDropdown
                 label="Select Bank"
@@ -149,7 +145,7 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
                 </span>
               </div>
 
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 text-gray-700">
                 <CustomTextInput
                   name="documentName"
                   value={documentName}
@@ -173,13 +169,16 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
           {/* Action Buttons */}
           <div className="flex justify-between">
             <button
-              onClick={() => setActiveTab('profile')}
+              onClick={() => {
+                router.push('/agent/profile');
+              }}
               className="!rounded-button whitespace-nowrap px-8 py-3 border border-gray-300 rounded-md text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
-              onClick={() => setActiveTab('profile')}
+              onClick={handleSubmit}
+              disabled={!bankDetails.accountHolderName || !bankDetails.selectedBank || !bankDetails.accountNumber || !bankDetails.reTypeAccountNumber || !bankDetails.ifscCode || !bankDetails.branchAddress}
               className="!rounded-button whitespace-nowrap px-8 py-3 bg-gray-400 text-white rounded-md font-medium cursor-pointer hover:bg-gray-500"
             >
               Submit

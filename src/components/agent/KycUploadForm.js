@@ -3,6 +3,8 @@
 import React, { useRef, useState } from 'react';
 import { Upload, ArrowLeft } from 'lucide-react';
 import { CustomFilePicker, CustomTextInput } from '@components/custom/CustomInputs'
+import { useRouter } from 'next/navigation';
+
 
 const KycUploadForm = () => {
     const [profileImage, setProfileImage] = useState(null);
@@ -12,6 +14,7 @@ const KycUploadForm = () => {
         fullName: '',
         age: '',
     });
+    const router = useRouter();
 
 
     const profileRef = useRef();
@@ -23,13 +26,18 @@ const KycUploadForm = () => {
 
     }
 
-    const handleChange = () => {
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
 
-    }
 
     return (
         <div className="max-w-2xl mx-auto bg-white rounded-xl p-6 md:p-8">
-            <h2 className="text-xl md:text-2xl font-semibold mb-1">Upload Document</h2>
+            <h2 className="text-xl md:text-2xl font-semibold mb-1 text-gray-700">Upload Document</h2>
             <p className="text-sm text-gray-600 mb-6">Please upload your document for the KYC verification</p>
 
             <div className="flex items-center gap-4 mb-6">
@@ -47,16 +55,17 @@ const KycUploadForm = () => {
                 </div>
 
                 <div className='w-[100%]'>
-                    <div className="w-full mb-2">
+                    <div className="w-full mb-2 text-gray-700">
                         <CustomTextInput
                             label="Name"
-                            name="age"
-                            type="number"
-                            value={formData.age}
+                            name="fullName"
+                            type="text"
+                            value={formData.fullName}
                             onChange={handleChange}
-                            placeholder="Enter your age"
+                            placeholder="Enter your name"
                             required={true}
                         />
+
                     </div>
                     <div className="w-full">
                         <CustomFilePicker
@@ -71,7 +80,7 @@ const KycUploadForm = () => {
             </div>
 
             {/* PAN */}
-            <div className="mb-6">
+            <div className="mb-6 text-gray-700">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                     <div className="w-full">
                         <CustomTextInput
@@ -99,7 +108,7 @@ const KycUploadForm = () => {
 
 
             {/* Aadhaar */}
-            <div className="mb-6">
+            <div className="mb-6 text-gray-700">
 
                 <div className='w-full'>
                     <div className="w-full mb-2">
@@ -127,7 +136,7 @@ const KycUploadForm = () => {
                             label="Back Aadhaar"
                             accept=".pdf, .jpeg, .jpg, .png"
                             maxSize="200kb"
-                            name="aadhaarFront"
+                            name="aadhaarBack"
                             onChange={handleFileChange}
                         />
                     </div>
@@ -136,7 +145,10 @@ const KycUploadForm = () => {
 
             {/* Bottom Buttons */}
             <div className="flex justify-between items-center mt-6">
-                <button className="flex items-center text-sm text-gray-700">
+                <button
+                    onClick={() => router.push('/agent/profile')}
+                    className="flex items-center text-sm text-gray-700 hover:underline"
+                >
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Back Profile
                 </button>

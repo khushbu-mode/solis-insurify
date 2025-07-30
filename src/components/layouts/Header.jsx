@@ -3,20 +3,23 @@
 import { useState, useRef, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { useRouter } from 'next/navigation';
 
 
-
-const Header = ({ sellFunc }) => {
-
+const Header = ({ sellFunc, profileData }) => {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
+    const router = useRouter();
 
+    console.log('profileData>>>>header', profileData);
+    
     const handleClickOutside = (event) => {
         if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
             setIsDropdownOpen(false);
         }
     };
 
+    
     useEffect(() => {
         document.addEventListener('mousedown', handleClickOutside);
         return () => {
@@ -26,11 +29,12 @@ const Header = ({ sellFunc }) => {
 
     // Dropdown menu items config
     const dropdownItems = [
-        { label: 'Go to my profile', onClick: () => console.log('Profile clicked') },
-        { label: 'POSP Certification', onClick: () => console.log('POSP clicked') },
-        { label: 'KYC', onClick: () => console.log('KYC clicked') },
-        { label: 'Log out', onClick: () => console.log('Logout clicked') },
+        { label: 'Go to my profile', onClick: () => router.push('/agent/profile') },
+        { label: 'POSP Certification', onClick: () => router.push('/agent/posp-certification') },
+        { label: 'KYC', onClick: () => router.push('/agent/kyc') },
+        { label: 'Log out', onClick: () => router.push('/agent/login') },
     ];
+
 
     return (
         <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-8 py-3">
@@ -98,8 +102,17 @@ export default Header;
 import { CirclePlus, Plus } from 'lucide-react';
 
 const SellButton = ({ sellFunc }) => {
+
+    const router = useRouter();
+
+
+    const handleClick = () => {
+        router.push("/agent/sell-categories");
+    };
     return (
-        <button onClick={sellFunc} className="flex items-center gap-1 bg-orange-500 mx-3 hover:bg-orange-600 text-white text-lg font-medium px-4 py-2 rounded-md transition">
+        <button
+            onClick={handleClick}
+            className="flex items-center gap-1 bg-orange-500 mx-3 hover:bg-orange-600 text-white text-lg font-medium px-4 py-2 rounded-md transition">
             <CirclePlus />
             Sell
         </button>

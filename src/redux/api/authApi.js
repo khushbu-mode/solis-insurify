@@ -17,7 +17,7 @@ export const authApi = createApi({
       }),
     }),
 
-    //OTP verification
+    //Sign up OTP verification
     verifyOtp: builder.mutation({
       query: ({otp}) => ({
         url: '/auth/verify-otp-signup',
@@ -26,7 +26,7 @@ export const authApi = createApi({
       }),
     }),
 
-    //OTP verification
+    //Login OTP verification
     verifyOtpLogin: builder.mutation({
       query: ({ mobile, otp}) => ({
         url: '/auth/verify-otp-login',
@@ -36,22 +36,12 @@ export const authApi = createApi({
     }),
 
 
-    // Resend OTP
-    resendOtp: builder.mutation({
-      query: ({ phone }) => ({
-        url: '/auth/resend-otp',
-        method: 'POST',
-        body: { phone },
-      }),
-    }),
-
-
     // signup new agent
     signup: builder.mutation({
       query: ({ firstName, lastName, mobile, email, password }) => ({
         url: '/auth/send-otp-signup',
         method: 'POST',
-        body: { firstName, lastName, mobile, email, password },
+        body: { firstName, lastName, mobile, email },
       }),
     }),
 

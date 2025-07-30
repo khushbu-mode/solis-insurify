@@ -1,31 +1,81 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useLoginUserMutation } from '../../../redux/api/authApi';
+import { useVerifyOtpLoginMutation, useLoginUserMutation } from '../../../redux/api/authApi';
 import AuthLayout from '../../../components/layouts/AuthLayout';
 import Loader from '../../../components/Loader';
 import BlueButton from '../../../components/custom/BlueButton';
+import Cookies from 'js-cookie';
 
-const OtpVerify = () => {
+const VerifyOtp = () => {
   const [otp, setOtp] = useState('');
+  const [countdown, setCountdown] = useState(0);
+  const [isResendActive, setIsResendActive] = useState(true);
+  const [resendError, setResendError] = useState('');
+
   const router = useRouter();
-  const dispatch = useDispatch();
   const searchParams = useSearchParams();
-  const params = searchParams.get('phone');
-  const phone = params ? atob(params) : '';
 
-  const [login, { data, isLoading, error }] = useLoginUserMutation();
+  const mobileParam = searchParams.get('mobile');
+  const pgFrom = searchParams.get('pgFrom') || '';
+  const mobile = mobileParam ? atob(mobileParam) : '';
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const [verifyOtpLogin, { isLoading, error }] = useVerifyOtpLoginMutation();
+  const [loginUser] = useLoginUserMutation(); // Used for resending OTP
+
+  // Countdown timer effect
+  useEffect(() => {
+    let timer;
+    if (countdown > 0) {
+      timer = setTimeout(() => setCountdown(prev => prev - 1), 1000);
+    } else {
+      setIsResendActive(true);
+    }
+    return () => clearTimeout(timer);
+  }, [countdown]);
+
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (!otp || otp.length !== 6) {
+    alert('Please enter a valid 6-digit OTP');
+    return;
+  }
+
+  try {
+    const response = await verifyOtpLogin({ mobile, otp }).unwrap();
+
+    const token = response?.access_token;
+    if (!token) {
+      alert('Verification failed. No token received.');
+      return;
+    }
+
+    // ✅ Store token in cookie
+    Cookies.set('authToken', token, {
+      expires: 7,
+      secure: true,
+      sameSite: 'Strict',
+    });
+
+    router.push('/agent/profile');
+  } catch (err) {
+    console.error('OTP verification failed:', err);
+    alert(err?.data?.message || 'Something went wrong. Please try again.');
+  }
+};
+
+
+  const handleResendOTP = async () => {
     try {
-      const result = await login({ phone: Number(otp), role: 'agent' }).unwrap();
-      // dispatch(authDetails(...)); // if needed
-      router.push('/agent/profile');
+      await loginUser({ mobile }).unwrap();
+      setCountdown(30);
+      setIsResendActive(false);
+      setResendError('');
     } catch (err) {
-      console.error('Login failed:', err);
+      console.error('Resend OTP failed:', err);
+      setResendError(err?.data?.message || 'Failed to resend OTP');
     }
   };
 
@@ -33,23 +83,28 @@ const OtpVerify = () => {
     <>
       <AuthLayout>
         <img
-          src="https://readdy.ai/api/search-image?query=Modern%20flat%20illustration..."
-          alt="Sign up illustration"
-          className="w-full h-auto"
+          src="https://readdy.ai/api/search-image?query=A%20modern%20illustration%20showing%20a%20person%20standing%20next%20to%20a%20digital%20signup%20form%2C%20with%20a%20checkmark%20icon%20in%20a%20purple%20bubble%20above%2C%20minimalist%20design%20with%20soft%20colors%2C%20showing%20a%20potted%20plant%20in%20the%20corner%2C%20on%20a%20light%20gray%20background%2C%20professional%20and%20clean%20style&width=600&height=600&seq=illustration1&orientation=squarish"
+          alt="Registration Illustration"
+          className="object-contain w-full h-full object-top"
         />
 
         <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
-          <h2 className="text-2xl font-semibold mb-1">Verify your mobile number</h2>
-          <div className="mb-6 font-thin text-sm">We've sent an OTP to {phone} <span className='text-[#2D3691]'>Change number</span></div>
+          <h2 className="text-2xl font-semibold text-gray-700 mb-1">Verify your mobile number</h2>
+          <div className="mb-6 font-thin text-sm text-gray-600">
+            We've sent an OTP to {mobile}{' '}
+            <span onClick={() => router.push('/agent/login')} className="text-[#2D3691] cursor-pointer">
+              Change number
+            </span>
+          </div>
 
-          <div className="mb-4">
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
-              Enter OTP<span className="text-red-500">*</span>
+          <div className="mb-4 text-gray-700">
+            <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-1">
+              Enter OTP<span className="text-red-700">*</span>
             </label>
             <input
               type="text"
-              id="phone"
-              name="phone"
+              id="otp"
+              name="otp"
               placeholder="Enter OTP"
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
@@ -59,23 +114,30 @@ const OtpVerify = () => {
 
           <BlueButton onClickFn={handleSubmit} isDisabled={!otp} text={'Verify OTP'} />
 
-          {error && <p className="text-red-600 mt-4">Failed to login!</p>}
+          {error && (
+            <p className="text-red-600 mt-4">
+              {error?.data?.message || 'OTP verification failed!'}
+            </p>
+          )}
 
           <div className="mt-6">
-            <div className="text-gray-600 text-[14px]">Didn't receive OTP?</div>
-            <div className="text-gray-300 text-[14px] font-medium">Resend OTP in 30 second?</div>
+            <p className="text-gray-700 mb-2">Didn't receive the OTP?</p>
+            <button
+              onClick={handleResendOTP}
+              disabled={!isResendActive}
+              className={`text-sm ${isResendActive ? 'text-blue-600 hover:text-blue-800' : 'text-gray-400'}`}
+            >
+              Resend OTP {countdown > 0 && `in ${countdown}s`}
+            </button>
+            {resendError && <p className="text-red-600 text-sm mt-2">{resendError}</p>}
           </div>
 
           <div className="mt-6">
-            <div className="text-gray-600 text-[14px]">Need help? Contact our support team at</div>
+            <p className="text-gray-600 text-sm">Need help? Contact our support team at</p>
             <p className="text-[#2D3691]">
-              <a href="mailto:pospsupport@solisinsurify.com" className="hover:underline">
-                pospsupport@solisinsurify.com
-              </a>
+              <a href="mailto:pospsupport@solisinsurify.com" className="hover:underline">pospsupport@solisinsurify.com</a>
               <span className="text-black"> or </span>
-              <a href="tel:18002660000" className="hover:underline">
-                18002660000
-              </a>
+              <a href="tel:18002660000" className="hover:underline">18002660000</a>
             </p>
           </div>
         </div>
@@ -86,4 +148,4 @@ const OtpVerify = () => {
   );
 };
 
-export default OtpVerify;
+export default VerifyOtp;

@@ -13,8 +13,8 @@ const menuItems = [
     icon: faHome,
     label: 'Home',
     children: [
-      { label: 'Dashboard', href: '#' },
-      { label: 'Notifications', href: '#' },
+      { label: 'Dashboard', href: '/agent' },
+      // { label: 'Notifications', href: '#' },
     ],
   },
   {

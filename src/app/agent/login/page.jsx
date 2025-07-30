@@ -9,32 +9,32 @@ import { useLoginUserMutation } from '../../../redux/api/authApi';
 import BlueButton from '../../../components/custom/BlueButton';
 
 const Login = () => {
-  const [phoneno, setPhoneno] = useState('');
+  const [mobileno, setmobileno] = useState('');
   const router = useRouter();
   const dispatch = useDispatch();
 
   const [login, { data, isLoading, error, isSuccess }] = useLoginUserMutation();
 
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!phoneno || phoneno.length !== 10) {
-      alert('Please enter a valid 10-digit phone number');
+    if (!mobileno || mobileno.length !== 10) {
+      alert('Please enter a valid 10-digit mobile number');
       return;
     }
 
     try {
-      const result = await login({ mobile: phoneno }).unwrap();
+      const result = await login({ mobile: mobileno }).unwrap();
 
       console.log('Login successful:', result);
 
       // Optionally: dispatch to Redux
       // dispatch(authDetails({ user: result.user, token: result.token }));
 
-      // Encode phone number and redirect to verify page
-      const encoded = btoa(phoneno);
-      router.push(`/agent/otp?phone=${encoded}&pgFrom=login`);
+      // Encode mobile number and redirect to verify page
+      const encoded = btoa(mobileno);
+      router.push(`/agent/verify-otp?mobile=${encoded}&pgFrom=login`);
     } catch (err) {
       console.error('Login failed:', err);
     }
@@ -55,31 +55,45 @@ const Login = () => {
 
         {/* Right Side */}
         <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
-          <h2 className="text-2xl font-semibold mb-6">Sign In</h2>
-          <div className="mb-4">
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+          <h2 className="text-2xl font-semibold mb-6 text-gray-700">Sign In</h2>
+          <div className="mb-4 text-gray-700">
+            <label htmlFor="mobile" className="block text-sm font-medium text-gray-700 mb-1">
               Mobile Number<span className="text-red-500">*</span>
             </label>
-            <input
-              type="text"
-              id="phone"
-              name="phone"
-              placeholder="+91 99999 00000"
-              value={phoneno}
-              onChange={(e) => setPhoneno(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            // required
-            />
+            <div className="flex items-center">
+              <span className="px-3 py-2 bg-gray-100 border border-r-0 border-gray-300 rounded-l-md text-gray-700 text-sm">
+                +91
+              </span>
+              <input
+                type="tel"
+                id="mobile"
+                name="mobile"
+                placeholder="00000 00000"
+                value={mobileno}
+                onChange={(e) => {
+                  const onlyDigits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                  setmobileno(onlyDigits);
+                }}
+                className="w-full px-3 py-2 border border-gray-300 rounded-r-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+
           </div>
 
 
-          <BlueButton onClickFn={handleSubmit} isDisabled={!phoneno} text={'Get OTP'} />
+          <BlueButton onClickFn={handleSubmit} isDisabled={!mobileno} text={'Get OTP'} />
 
-          {error && <p className="text-red-600 mt-4">Failed to login!</p>}
+          {error && (
+            <p className="text-red-600 mt-4">
+              {error?.data?.message || 'Login failed. Please try again.'}
+            </p>
+          )}
+
 
           <div className="mt-6 text-center">
             <span className="text-gray-600">Don’t have an account?</span>{' '}
-            <a onClick={() => router.push('/agent/signup')} className="text-blue-600 hover:underline cursor-pointer">
+            <a onClick={() => router.push('/agent/signup')} className="text-blue-900 hover:underline cursor-pointer">
               Sign Up
             </a>
           </div>

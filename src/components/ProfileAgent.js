@@ -8,7 +8,7 @@ import Cookies from 'js-cookie';
 
 
 
-const ProfileAgent = ({profileData}) => {
+const ProfileAgent = ({ profileData }) => {
   const router = useRouter();
 
 
@@ -71,7 +71,7 @@ const ProfileAgent = ({profileData}) => {
               {/* Bank Details */}
               <div className="border-b border-gray-100" onClick={() => { router.push('/agent/bank-details') }}>
                 <div className="flex items-center p-4 cursor-pointer">
-                  <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                  <div className="w-10 h-10 bg-gray-500 rounded-full flex items-center justify-center mr-4">
                     <User />
 
                   </div>
@@ -89,7 +89,7 @@ const ProfileAgent = ({profileData}) => {
               {/* KYC Documents */}
               <div className="border-b border-gray-100" onClick={() => { router.push('/agent/kyc-verification') }}>
                 <div className="flex items-center p-4 cursor-pointer">
-                  <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                  <div className="w-10 h-10 bg-gray-500 rounded-full flex items-center justify-center mr-4">
                     <User />
 
                   </div>
@@ -107,7 +107,7 @@ const ProfileAgent = ({profileData}) => {
               {/* POSP Certification */}
               <div className="border-b border-gray-100" onClick={() => { router.push('/agent/posp-certification') }}>
                 <div className="flex items-center p-4 cursor-pointer">
-                  <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                  <div className="w-10 h-10 bg-gray-500 rounded-full flex items-center justify-center mr-4">
                     <User />
 
                   </div>
@@ -124,7 +124,7 @@ const ProfileAgent = ({profileData}) => {
               {/* Edit Profile */}
               <div className="border-b border-gray-100" onClick={() => { router.push('/agent/edit-profile') }}>
                 <div className="flex items-center p-4 cursor-pointer">
-                  <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                  <div className="w-10 h-10 bg-gray-500 rounded-full flex items-center justify-center mr-4">
                     <User />
                   </div>
                   <div className="flex-1">
@@ -140,12 +140,18 @@ const ProfileAgent = ({profileData}) => {
               {/* Settings */}
               <div>
                 <div className="flex items-center p-4 cursor-pointer">
-                  <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                  <div className="w-10 h-10 bg-gray-500 rounded-full flex items-center justify-center mr-4">
                     <Settings />
                   </div>
                   <div className="flex-1">
                     <h3 className="text-gray-800 font-medium">Settings</h3>
-                    <p className="text-gray-600 text-sm">Logout</p>
+                    <p
+                      className="text-gray-600 text-sm cursor-pointer"
+                      onClick={() => router.push('/agent/login')}
+                    >
+                      Logout
+                    </p>
+
                   </div>
                   <div>
                     <i className="fas fa-chevron-right text-gray-400"></i>

@@ -9,13 +9,24 @@ import Loader from '../../../components/Loader';
 const Signup = () => {
   const router = useRouter();
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => {
+  if (typeof window !== 'undefined') {
+    const saved = sessionStorage.getItem('signupFormData');
+    return saved ? JSON.parse(saved) : {
+      firstName: '',
+      lastName: '',
+      email: '',
+      mobile: '',
+    };
+  }
+  return {
     firstName: '',
     lastName: '',
     email: '',
-    phone: '',
-    role: 'agent',
-  });
+    mobile: '',
+  };
+});
+
 
   const [formError, setFormError] = useState('');
   const [signup, { isLoading, error }] = useSignupMutation();
@@ -32,39 +43,40 @@ const Signup = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    const { firstName, lastName, phone } = formData;
+    const { firstName, lastName, mobile } = formData;
 
     if (!firstName.trim()) newErrors.firstName = 'First name is required';
     if (!lastName.trim()) newErrors.lastName = 'Last name is required';
-    if (!phone.trim()) newErrors.phone = 'Phone number is required';
-    else if (!/^\d{10}$/.test(phone)) newErrors.phone = 'Phone number must be 10 digits';
+    if (!mobile.trim()) newErrors.mobile = 'mobile number is required';
+    else if (!/^\d{10}$/.test(mobile)) newErrors.mobile = 'mobile number must be 10 digits';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  const isValid = validateForm();
-  if (!isValid) return;
+    const isValid = validateForm();
+    if (!isValid) return;
 
-  try {
-    const payload = {
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      mobile: formData.phone, 
-      email: formData.email,
-    };
+    try {
+      const payload = {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        mobile: formData.mobile,
+        email: formData.email,
+      };
 
-    const res = await signup(payload).unwrap();
-    console.log('Signup successful:', res);
-    // localStorage.setItem('signupResponse', JSON.stringify(res));
-    router.push(`/agent/otp?phone=${btoa(formData.phone)}&pgFrom=signup`);
-  } catch (err) {
-    console.error('Signup failed:', err);
-  }
-};
+      const res = await signup(payload).unwrap();
+      console.log('Signup successful:', res);
+      // localStorage.setItem('signupResponse', JSON.stringify(res));
+      sessionStorage.setItem('signupFormData', JSON.stringify(formData));
+      router.push(`/agent/otp?mobile=${btoa(formData.mobile)}&pgFrom=signup`);
+    } catch (err) {
+      console.error('Signup failed:', err);
+    }
+  };
 
 
   return (
@@ -78,11 +90,11 @@ const Signup = () => {
 
       {/* Right Side */}
       <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
-        <h2 className="text-2xl font-semibold mb-6">Sign Up</h2>
+        <h2 className="text-2xl font-semibold mb-6 text-gray-700">Sign Up</h2>
         <form onSubmit={handleSubmit}>
           <div className="mb-4 flex gap-4">
             {/* First Name */}
-            <div className="w-1/2">
+            <div className="w-1/2 text-gray-700">
               <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
                 First Name<span className="text-red-500">*</span>
               </label>
@@ -100,7 +112,7 @@ const Signup = () => {
             </div>
 
             {/* Last Name */}
-            <div className="w-1/2">
+            <div className="w-1/2 text-gray-700">
               <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
                 Last Name<span className="text-red-500">*</span>
               </label>
@@ -118,26 +130,35 @@ const Signup = () => {
             </div>
           </div>
 
-          {/* Phone */}
-          <div className="mb-4">
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+          {/* mobile */}
+          <div className="mb-4 text-gray-700">
+            <label htmlFor="mobile" className="block text-sm font-medium text-gray-700 mb-1">
               Mobile Number<span className="text-red-500">*</span>
             </label>
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              placeholder="+91 99999 00000"
-              value={formData.phone}
-              onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 
-              ${errors.phone ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'}`}
-            />
-            {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+            <div className="flex">
+              <span className="px-3 py-2 bg-gray-100 border border-r-0 border-gray-300 rounded-l-md text-gray-700 text-sm select-none">
+                +91
+              </span>
+              <input
+                type="tel"
+                id="mobile"
+                name="mobile"
+                placeholder="00000 00000"
+                value={formData.mobile}
+                onChange={(e) => {
+                  const onlyDigits = e.target.value.replace(/\D/g, '').slice(0, 10); // allow only 10 digits
+                  handleChange({ target: { name: 'mobile', value: onlyDigits } });
+                }}
+                className={`w-full px-3 py-2 border rounded-r-md focus:outline-none focus:ring-2 
+        ${errors.mobile ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'}`}
+              />
+            </div>
+            {errors.mobile && <p className="text-red-500 text-xs mt-1">{errors.mobile}</p>}
           </div>
 
+
           {/* Email */}
-          <div className="mb-6">
+          <div className="mb-6 text-gray-700">
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
               Email ID
             </label>
@@ -159,7 +180,7 @@ const Signup = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className={`w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`w-full bg-blue-900 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {isLoading ? 'Sending OTP...' : 'Get OTP'}
           </button>
@@ -169,7 +190,7 @@ const Signup = () => {
           <span className="text-gray-600">Already a member?</span>{' '}
           <span
             onClick={() => router.push('/agent/login')}
-            className="text-blue-600 hover:underline cursor-pointer"
+            className="text-blue-900 hover:underline cursor-pointer"
           >
             Login
           </span>
