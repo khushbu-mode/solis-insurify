@@ -1,12 +1,19 @@
-import React, { useState } from 'react';
-import { CustomDropdown, CustomTextInput } from './custom/CustomInputs';
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { CustomDropdown, CustomTextInput, CustomFilePicker } from './custom/CustomInputs';
+import { useSubmitBankDetailsMutation } from '../redux/api/agentApi';
+import { useGetProfileAgentQuery } from '../redux/api/profileApi';
+import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
 const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
+  const [submitBankDetails, { isLoading }] = useSubmitBankDetailsMutation();
+  const [bankDocument, setBankDocument] = useState(null);
   const [documentName, setDocumentName] = useState('');
-  const [showBankOptions, setShowBankOptions] = useState(false);
   const router = useRouter();
 
+  const { data, isLoading: isFetchingProfile } = useGetProfileAgentQuery();
 
   const bankOptions = [
     'State Bank of India',
@@ -17,171 +24,178 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
     'Bank of Baroda'
   ];
 
+useEffect(() => {
+  if (data?.data?.bankDetails) {
+    const {
+      bankName,
+      accountHolderName,
+      accountNumber,
+      ifscCode,
+      branchAddress,
+    } = data.data.bankDetails;
+
+    setBankDetails((prev) => ({
+      ...prev,
+      selectedBank: bankName || '',
+      accountHolderName: accountHolderName || '',
+      accountNumber: accountNumber || '',
+      reTypeAccountNumber: accountNumber || '',
+      ifscCode: ifscCode || '',
+      branchAddress: branchAddress || '',
+    }));
+  }
+}, [data]);
+
+console.log('Bank Details:', data);
+
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setBankDetails({
-      ...bankDetails,
-      [name]: value
-    });
+    setBankDetails({ ...bankDetails, [name]: value });
   };
 
-  const handleSelectBank = (bank) => {
-    setBankDetails({
-      ...bankDetails,
-      selectedBank: bank
-    });
-    setShowBankOptions(false);
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setBankDocument(file);
+      setDocumentName(file.name);
+    }
   };
 
-  const handleSubmit = () => {
-    // Validate and submit bank details
-    if (
-      !bankDetails.accountHolderName ||
-      !bankDetails.selectedBank ||
-      !bankDetails.accountNumber ||
-      !bankDetails.reTypeAccountNumber ||
-      !bankDetails.ifscCode ||
-      !bankDetails.branchAddress
-    ) {
-      alert('Please fill all required fields');
+  const isFormValid =
+    bankDetails.accountHolderName &&
+    bankDetails.selectedBank &&
+    bankDetails.accountNumber &&
+    bankDetails.reTypeAccountNumber &&
+    bankDetails.ifscCode &&
+    bankDetails.branchAddress &&
+    bankDetails.accountNumber === bankDetails.reTypeAccountNumber &&
+    bankDocument;
+
+  const handleSubmit = async () => {
+    if (!isFormValid) {
+      toast.error('Please fill all required fields and upload document');
       return;
     }
 
-    if (bankDetails.accountNumber !== bankDetails.reTypeAccountNumber) {
-      alert('Account numbers do not match');
-      return;
-    }
+    const formData = new FormData();
+    formData.append('bankName', bankDetails.selectedBank);
+    formData.append('accountNumber', bankDetails.accountNumber);
+    formData.append('ifscCode', bankDetails.ifscCode);
+    formData.append('accountHolderName', bankDetails.accountHolderName);
+    formData.append('branchAddress', bankDetails.branchAddress);
+    formData.append('bankDocument', bankDocument);
 
-    // Submit logic here
-    console.log('Bank details submitted:', bankDetails);
-    setActiveTab('profile'); // Navigate back to profile tab after submission
-  }
+    try {
+      await submitBankDetails(formData).unwrap();
+      toast.success('Bank details submitted successfully');
+      setTimeout(() => {
+        router.push('/agent/profile');
+      }, 2000);
+    } catch (err) {
+      console.error('Bank submission failed:', err);
+      toast.error(err?.data?.message || 'Failed to submit bank details');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto">
         <div className="bg-white rounded-lg shadow-sm p-8 mb-8">
-          <div className="mb-8">
-            <h3 className="font-semibold text-gray-800 mb-2">Link Bank Account</h3>
-            <p className="text-gray-600 mb-6">
-              Submitting correct bank details is important before carrying out any transactions on the platform
-            </p>
-            <div className="space-y-6 text-gray-900!">
-              <CustomTextInput
-                label="Account Holder Name"
-                name="accountHolderName"
-                value={bankDetails.accountHolderName}
-                onChange={handleInputChange}
-                placeholder="Enter name"
-                required
-              />
+          <h3 className="font-semibold text-gray-800 mb-2">Link Bank Account</h3>
+          <p className="text-gray-600 mb-6">
+            Submitting correct bank details is important before carrying out any transactions on the platform
+          </p>
 
-
-              <CustomDropdown
-                label="Select Bank"
-                name="selectedBank"
-                value={bankDetails.selectedBank}
-                onChange={handleInputChange}
-                options={[
-                  'State Bank of India',
-                  'HDFC Bank',
-                  'ICICI Bank',
-                  'Axis Bank',
-                  'Punjab National Bank',
-                  'Bank of Baroda'
-                ]}
-                required
-              />
-
-              <CustomTextInput
-                label="Account Number"
-                name="accountNumber"
-                value={bankDetails.accountNumber}
-                onChange={handleInputChange}
-                placeholder="Enter account number"
-                required
-              />
-
-              <CustomTextInput
-                label="Re-Type Account Number"
-                name="reTypeAccountNumber"
-                value={bankDetails.reTypeAccountNumber}
-                onChange={handleInputChange}
-                placeholder="Re-enter account number"
-                required
-              />
-
-              <CustomTextInput
-                label="IFSC Code"
-                name="ifscCode"
-                value={bankDetails.ifscCode}
-                onChange={handleInputChange}
-                placeholder="SBIN0058662"
-                required
-              />
-
-              <CustomTextInput
-                label="Branch Address"
-                name="branchAddress"
-                value={bankDetails.branchAddress}
-                onChange={handleInputChange}
-                placeholder="Phase 7 Gurgaon"
-                required
-              />
-            </div>
+          <div className="space-y-6 text-gray-900!">
+            <CustomTextInput
+              label="Account Holder Name"
+              name="accountHolderName"
+              value={bankDetails.accountHolderName}
+              onChange={handleInputChange}
+              placeholder="Enter name"
+              required
+            />
+            <CustomDropdown
+              label="Select Bank"
+              name="selectedBank"
+              value={bankDetails.selectedBank}
+              onChange={handleInputChange}
+              options={bankOptions}
+              required
+            />
+            <CustomTextInput
+              label="Account Number"
+              name="accountNumber"
+              value={bankDetails.accountNumber}
+              onChange={handleInputChange}
+              placeholder="Enter account number"
+              required
+            />
+            <CustomTextInput
+              label="Re-Type Account Number"
+              name="reTypeAccountNumber"
+              value={bankDetails.reTypeAccountNumber}
+              onChange={handleInputChange}
+              placeholder="Re-enter account number"
+              required
+            />
+            <CustomTextInput
+              label="IFSC Code"
+              name="ifscCode"
+              value={bankDetails.ifscCode}
+              onChange={handleInputChange}
+              placeholder="SBIN0058662"
+              required
+            />
+            <CustomTextInput
+              label="Branch Address"
+              name="branchAddress"
+              value={bankDetails.branchAddress}
+              onChange={handleInputChange}
+              placeholder="Phase 7 Gurgaon"
+              required
+            />
           </div>
 
-          {/* Upload Documents Section */}
-          <div>
+          {/* Upload Section */}
+          <div className="mt-8">
             <h2 className="text-xl font-semibold text-gray-800 mb-2">Upload Documents</h2>
-            <p className="text-gray-600 mb-6">
+            <p className="text-gray-600 mb-4">
               Please verify your identity to make changes to your bank information
             </p>
-            <div className="border border-gray-300 rounded-md p-6 mb-8">
-              <div className="mb-4 flex items-center">
-                <i className="fas fa-file-alt text-gray-600 mr-2"></i>
-                <span className="text-sm font-medium text-gray-700">
-                  Cancel Cheque / Bank Passbook / Bank Statement<span className="text-red-500">*</span>
-                </span>
+
+            <div className="border border-gray-300 rounded-md p-6">
+              <div className="mb-2 flex items-center text-sm font-medium text-gray-700">
+                Cancel Cheque / Bank Passbook / Bank Statement <span className="text-red-500">*</span>
               </div>
-
-              <div className="flex items-center space-x-2 text-gray-700">
-                <CustomTextInput
-                  name="documentName"
-                  value={documentName}
-                  onChange={(e) => setDocumentName(e.target.value)}
-                  placeholder="Enter account name"
-                />
-
-                <button className="!rounded-button whitespace-nowrap bg-indigo-100 text-indigo-700 px-4 py-2 rounded-md text-sm font-medium flex items-center cursor-pointer">
-                  <i className="fas fa-lock mr-2"></i>
-                  Digi Locker
-                </button>
-
-                <button className="!rounded-button whitespace-nowrap bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium flex items-center cursor-pointer">
-                  <i className="fas fa-upload mr-2"></i>
-                  Upload
-                </button>
-              </div>
+              <CustomFilePicker
+                label={documentName || 'Upload Document'}
+                name="bankDocument"
+                accept=".pdf, .jpeg, .jpg, .png"
+                onChange={handleFileChange}
+              />
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-between">
+          <div className="flex justify-between mt-6">
             <button
-              onClick={() => {
-                router.push('/agent/profile');
-              }}
-              className="!rounded-button whitespace-nowrap px-8 py-3 border border-gray-300 rounded-md text-gray-600 font-medium cursor-pointer hover:bg-gray-50"
+              onClick={() => router.push('/agent/profile')}
+              className="px-6 py-3 border border-gray-300 rounded-md text-gray-700 font-medium hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               onClick={handleSubmit}
-              disabled={!bankDetails.accountHolderName || !bankDetails.selectedBank || !bankDetails.accountNumber || !bankDetails.reTypeAccountNumber || !bankDetails.ifscCode || !bankDetails.branchAddress}
-              className="!rounded-button whitespace-nowrap px-8 py-3 bg-gray-400 text-white rounded-md font-medium cursor-pointer hover:bg-gray-500"
+              disabled={!isFormValid || isLoading}
+              className={`px-8 py-3 rounded-md font-medium transition ${
+                isFormValid
+                  ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
             >
-              Submit
+              {isLoading ? 'Submitting...' : 'Submit'}
             </button>
           </div>
         </div>

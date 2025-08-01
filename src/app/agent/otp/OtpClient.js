@@ -83,6 +83,23 @@ const OtpClient = () => {
     }
   };
 
+  // Show OTP received from API (for demo/testing)
+  const [apiOtp, setApiOtp] = useState('');
+
+  useEffect(() => {
+    // Fetch OTP from API when component mounts (simulate resend)
+    const fetchOtp = async () => {
+      try {
+        const response = await signup(formDataFromStorage).unwrap();
+        if (response?.otp) setApiOtp(response.otp);
+      } catch (err) {
+        // Ignore error for demo
+      }
+    };
+    fetchOtp();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <AuthLayout>
       <img
@@ -101,8 +118,15 @@ const OtpClient = () => {
             </a>
           </p>
 
+          {/* Show OTP from API for demo/testing */}
+          {apiOtp && (
+            <div className="mb-4 text-green-600 text-sm">
+              <span>Enter OTP: <b>{apiOtp}</b></span>
+            </div>
+          )}
+
           <div className="mb-6 text-gray-700">
-            <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">Enter OTP</label>
+            <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">Enter OTP </label>
             <input
               type="text"
               id="otp"

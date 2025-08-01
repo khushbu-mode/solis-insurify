@@ -60,7 +60,6 @@ export const {
   useLoginUserMutation,
   useVerifyOtpMutation,
   useVerifyOtpLoginMutation,
-  useResendOtpMutation,
   useSignupMutation,
   useLogoutMutation,
 } = authApi;

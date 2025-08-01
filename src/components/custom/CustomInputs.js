@@ -5,24 +5,47 @@ import { UploadCloud, ChevronDown, ChevronUp } from 'lucide-react';
 import { Calendar } from 'lucide-react';
 
 
-export const CustomFilePicker = ({ label = "Upload File", accept, maxSize, onChange, name }) => {
+export const CustomFilePicker = ({
+  label = "Upload File",
+  accept,
+  maxSize,
+  onChange,
+  name,
+  file,
+  defaultUrl,
+}) => {
   return (
-    <div className=''>
-
-
+    <div className="">
       <label className="flex items-center w-full border border-gray-300 whitespace-nowrap rounded-md cursor-pointer overflow-hidden hover:border-gray-400">
         <div className="bg-gray-400 text-white px-4 py-3 flex items-center gap-2">
           <UploadCloud size={16} />
           <span className="text-sm font-medium">Choose file</span>
         </div>
+
         <div className="px-4 text-sm text-gray-700 py-3 w-full whitespace-nowrap overflow-hidden text-ellipsis">
-          {label}
-          {accept || maxSize ? (
-            <span className="text-xs text-gray-500 ml-1">
-              ({accept ? accept : ''}{accept && maxSize ? '/' : ''}{maxSize ? `${maxSize} Max` : ''})
-            </span>
-          ) : null}
+          {!file && !defaultUrl ? (
+            <>
+              {label}
+              {(accept || maxSize) && (
+                <span className="text-xs text-gray-500 ml-1">
+                  ({accept ? accept : ''}{accept && maxSize ? '/' : ''}{maxSize ? `${maxSize} Max` : ''})
+                </span>
+              )}
+            </>
+          ) : defaultUrl ? (
+            <a
+              href={defaultUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 text-sm underline"
+            >
+              View
+            </a>
+          ) : (
+            <span className="text-xs text-gray-600 truncate">{file.name}</span>
+          )}
         </div>
+
         <input
           type="file"
           accept={accept}
@@ -31,10 +54,11 @@ export const CustomFilePicker = ({ label = "Upload File", accept, maxSize, onCha
           className="hidden"
         />
       </label>
-
     </div>
   );
 };
+
+
 
 export const CustomTextInput = ({
   label,
@@ -148,8 +172,8 @@ export const CustomDatePicker = ({
 
   const handleClick = () => {
     if (inputRef.current && !disabled) {
-      inputRef.current.showPicker?.(); 
-      inputRef.current.focus(); 
+      inputRef.current.showPicker?.();
+      inputRef.current.focus();
     }
   };
 
@@ -278,19 +302,16 @@ export const CustomRadioGroup = ({ label, name, options = [], value, onChange })
         {options.map((option) => (
           <label
             key={option}
-            className={`flex items-center gap-2 text-sm cursor-pointer ${
-              value === option ? 'text-gray-900' : 'text-gray-600'
-            }`}
+            className={`flex items-center gap-2 text-sm cursor-pointer ${value === option ? 'text-gray-900' : 'text-gray-600'
+              }`}
           >
             <div
-              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
-                value === option ? 'border-orange-500' : 'border-gray-400'
-              }`}
+              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${value === option ? 'border-orange-500' : 'border-gray-400'
+                }`}
             >
               <div
-                className={`w-2 h-2 rounded-full ${
-                  value === option ? 'bg-orange-500' : 'bg-transparent'
-                }`}
+                className={`w-2 h-2 rounded-full ${value === option ? 'bg-orange-500' : 'bg-transparent'
+                  }`}
               />
             </div>
             <input

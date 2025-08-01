@@ -1,7 +1,7 @@
 import React from 'react'
 
 const BlueButton = ({onClickFn=()=>{},isDisabled,text}) => {
-    console.log("isDisabled", isDisabled)
+    // console.log("isDisabled", isDisabled)
     return (
         <div>
         <button

@@ -13,6 +13,7 @@ const VerifyOtp = () => {
   const [countdown, setCountdown] = useState(0);
   const [isResendActive, setIsResendActive] = useState(true);
   const [resendError, setResendError] = useState('');
+  const [serverOtp, setServerOtp] = useState(null);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -23,6 +24,25 @@ const VerifyOtp = () => {
 
   const [verifyOtpLogin, { isLoading, error }] = useVerifyOtpLoginMutation();
   const [loginUser] = useLoginUserMutation(); // Used for resending OTP
+
+  useEffect(() => {
+  const sendOtp = async () => {
+    if (!mobile) return;
+    try {
+      const res = await loginUser({ mobile }).unwrap();
+      setServerOtp(res?.otp || null); // ✅ show OTP
+      setCountdown(30); // Optional: cooldown
+      setIsResendActive(false);
+      setResendError('');
+    } catch (err) {
+      setResendError(err?.data?.message || 'Failed to send OTP');
+      console.error('OTP error:', err);
+    }
+  };
+
+  sendOtp();
+}, [mobile]); // ✅ triggers when mobile param is available
+
 
   // Countdown timer effect
   useEffect(() => {
@@ -99,8 +119,12 @@ const VerifyOtp = () => {
 
           <div className="mb-4 text-gray-700">
             <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-1">
-              Enter OTP<span className="text-red-700">*</span>
-            </label>
+  Enter OTP<span className="text-red-700">*</span>
+  {serverOtp && (
+    <span className="ml-2 text-green-600 text-sm font-semibold">(OTP: {serverOtp})</span>
+  )}
+</label>
+
             <input
               type="text"
               id="otp"

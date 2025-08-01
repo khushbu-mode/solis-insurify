@@ -176,20 +176,6 @@ const BankDetails = () => {
         e.preventDefault();
         try {
             await axios.post('http://localhost:8080/agent/update', {
-                // Add all the data you want to send
-                // userId: "c70402ce-7c6c-49dd-b2b1-29c202caf8ee",
-                // address1: profileData.address1,
-                // address2: profileData.address2,
-                // pincode: profileData.pincode,
-                // city: profileData.city,
-                // district: profileData.district,
-                // state: profileData.state,
-                // marksheet: '',
-                // aadhaar: '',
-                // passport: '',
-                // pan: '',
-                // Add other fields as needed
-
                 "userId": userData?.id,
                 "address_line_1": profileData.address1,
                 "address_line_2": profileData.address2,

@@ -13,7 +13,7 @@ const menuItems = [
     icon: faHome,
     label: 'Home',
     children: [
-      { label: 'Dashboard', href: '/agent' },
+      { label: 'Dashboard', href: '/agent/profile' },
       // { label: 'Notifications', href: '#' },
     ],
   },
@@ -75,7 +75,7 @@ export default function Sidebar() {
       <nav className="py-4">
         <ul>
           <li>
-            <a href="/" className="flex items-center px-6 py-3 font-bold text-purple-700">
+            <a href="/agent/profile" className="flex items-center px-6 py-3 font-bold text-purple-700">
               <img src="/logo/Insurify_logo.png" alt="My Logo" height={40} />
             </a>
           </li>

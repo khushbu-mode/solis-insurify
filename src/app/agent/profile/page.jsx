@@ -14,7 +14,7 @@ const Profile = () => {
   const router = useRouter();
   const { data: profile, isLoading, error } = useGetProfileAgentQuery();
   
-          console.log("data check",profile)
+          // console.log("data check",profile)
 
   useEffect(() => {
     const token = Cookies.get('authToken');
@@ -23,7 +23,7 @@ const Profile = () => {
       alert('You are not authenticated!');
       router.push('/agent/login'); // or redirect to login/signup
     } else {
-      console.log('Auth token found:', token);
+      // console.log('Auth token found:', token);
       // You can now use this token for API calls or display user info
     }
   }, []);
