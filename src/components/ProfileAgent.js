@@ -29,7 +29,7 @@ const ProfileAgent = () => {
 
   return (
     <div className="min-h-[100vh] bg-gray-100 flex justify-center py-12">
-  <div className="w-full max-w-7xl bg-gray-100 pb-10">
+      <div className="w-full max-w-7xl bg-gray-100 pb-10">
 
         {/* Header */}
         <div className="w-full border-b border-blue-500 py-2 mb-6">
@@ -45,11 +45,19 @@ const ProfileAgent = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                   <div className="relative">
-                    <img
-                      src={profileData?.profilePhoto || 'NA'}
-                      alt="Profile"
-                      className="w-16 h-16 rounded-full object-cover"
-                    />
+                    {profileData?.profilePhoto ? (
+                      <img
+                        src={profileData.profilePhoto}
+                        alt="Profile"
+                        className="w-16 h-16 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs text-center font-medium px-1">
+                        No Photo
+                      </div>
+                    )}
+
+
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-gray-800">

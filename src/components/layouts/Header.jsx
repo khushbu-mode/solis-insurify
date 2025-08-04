@@ -51,11 +51,18 @@ const Header = ({ sellFunc }) => {
           className="flex items-center cursor-pointer"
           onClick={() => setIsDropdownOpen((prev) => !prev)}
         >
-          <img
-            src={profileData?.profilePhoto || 'NA'}
-            alt="Profile"
-            className="w-10 h-10 rounded-full object-cover mr-2"
-          />
+          {profileData?.profilePhoto ? (
+            <img
+              src={profileData.profilePhoto}
+              alt="Profile"
+              className="w-10 h-10 rounded-full object-cover mr-2"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-[10px] font-medium mr-2 text-center">
+              No Photo
+            </div>
+          )}
+
           <div className="mr-2">
             <div className="text-sm font-medium text-gray-800">
               {isLoading ? 'Loading...' : `${profileData?.firstName || ''} ${profileData?.lastName || ''}`}
