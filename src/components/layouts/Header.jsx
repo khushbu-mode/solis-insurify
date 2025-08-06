@@ -44,7 +44,7 @@ const Header = ({ sellFunc }) => {
         {pathname === '/agent' && <SellButton />}
 
         <button className="mr-4 relative cursor-pointer">
-          <FontAwesomeIcon icon={faBell} className="text-gray-600 text-xl" />
+          {/* <FontAwesomeIcon icon={faBell} className="text-gray-600 text-xl" /> */}
         </button>
 
         <div

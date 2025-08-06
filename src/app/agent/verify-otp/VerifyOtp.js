@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useVerifyOtpLoginMutation, useLoginUserMutation } from '../../../redux/api/authApi';
 import AuthLayout from '../../../components/layouts/AuthLayout';
 import Loader from '../../../components/Loader';
 import BlueButton from '../../../components/custom/BlueButton';
 import Cookies from 'js-cookie';
+import LoginImage from '../../../../public/images/loginimg.png';
 
 const VerifyOtp = () => {
   const [otp, setOtp] = useState('');
@@ -102,11 +104,15 @@ const VerifyOtp = () => {
   return (
     <>
       <AuthLayout>
-        <img
-          src="https://readdy.ai/api/search-image?query=A%20modern%20illustration%20showing%20a%20person%20standing%20next%20to%20a%20digital%20signup%20form%2C%20with%20a%20checkmark%20icon%20in%20a%20purple%20bubble%20above%2C%20minimalist%20design%20with%20soft%20colors%2C%20showing%20a%20potted%20plant%20in%20the%20corner%2C%20on%20a%20light%20gray%20background%2C%20professional%20and%20clean%20style&width=600&height=600&seq=illustration1&orientation=squarish"
-          alt="Registration Illustration"
-          className="object-contain w-full h-full object-top"
-        />
+         <Image
+      src={LoginImage}
+      alt="Sign up illustration"
+      className="w-[400px] h-[350px] object-contain" // or use object-cover
+      // Optionally set width and height for better optimization
+      width={600}
+      height={500}
+      priority // if this image is above the fold
+    />
 
         <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
           <h2 className="text-2xl font-semibold text-gray-700 mb-1">Verify your mobile number</h2>

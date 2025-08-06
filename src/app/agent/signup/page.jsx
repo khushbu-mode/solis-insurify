@@ -2,9 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import Image from 'next/image';
 import AuthLayout from '../../../components/layouts/AuthLayout';
 import { useSignupMutation } from '../../../redux/api/authApi';
 import Loader from '../../../components/Loader';
+import SignupImage from '../../../../public/images/signup.png';
 
 const Signup = () => {
   const router = useRouter();
@@ -82,11 +84,15 @@ const Signup = () => {
   return (
     <AuthLayout>
       {/* Left Side */}
-      <img
-        src="https://readdy.ai/api/search-image?query=Modern%20flat%20illustration%20of%20a%20person%20pointing%20to%20a%20sign%20up%20form%2C%20with%20a%20bookshelf%20and%20potted%20plant%20in%20the%20background%2C%20clean%20minimal%20design%20with%20blue%20and%20gray%20color%20scheme%2C%20professional%20business%20illustration&width=600&height=500&seq=illustration1&orientation=landscape"
-        alt="Sign up illustration"
-        className="w-full h-auto"
-      />
+      <Image
+      src={SignupImage}
+      alt="Sign up illustration"
+      className="w-[400px] h-[350px] object-contain" // or use object-cover
+      // Optionally set width and height for better optimization
+      width={600}
+      height={500}
+      priority // if this image is above the fold
+    />
 
       {/* Right Side */}
       <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
