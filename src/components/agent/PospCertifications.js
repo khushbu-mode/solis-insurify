@@ -131,13 +131,14 @@ import React, { useState } from 'react';
 import { FaCamera } from 'react-icons/fa';
 import InnerCompHeader from "../agent/InnerCompHeader";
 import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
 import { useSubmitTrainingMaterialMutation } from "../../redux/api/pospApi";
 
 const educationLevels = [
-  { label: '10th Class', value: '10' },
-  { label: '12th Class', value: '12' },
-  { label: 'Bachelors', value: 'bachelors' },
-  { label: 'Masters', value: 'masters' },
+  { label: 'High-School', value: 'High-School' },
+  { label: 'Intermediate', value: 'Intermediate' },
+  { label: 'Graduation', value: 'Graduation' },
+  { label: 'Post Graduation', value: 'Post Graduation' },
 ];
 
 const EducationDetailsForm = () => {
@@ -154,22 +155,22 @@ const EducationDetailsForm = () => {
   const router = useRouter();
 
   const handleSubmit = async () => {
-  if (!education || !marksheet) return;
+  if (!education || !marksheet) {
+    toast.error("Please provide both education level and marksheet!");
+    return;
+  }
   const formData = new FormData();
   formData.append('educationLevel', education);
   formData.append('marksheet', marksheet);
 
   try {
     const result = await submitTraining(formData).unwrap();
-    // Show success message from API
-    alert(result?.message || "Training material info submitted successfully!");
-    // Redirect to agent profile page
+    toast.success(result?.message || "Training material info submitted successfully!");
     router.push("/agent/profile");
   } catch (error) {
-    alert(error?.data?.message || "Submission failed");
+    toast.error(error?.data?.message || "Submission failed. Please try again.");
   }
 };
-
 
   return (
     <div className="min-h-screen bg-white flex flex-col px-4 ">
@@ -185,7 +186,7 @@ const EducationDetailsForm = () => {
             <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </button>
-        <h1 className="text-lg font-semibold text-gray-900">POSP Certification</h1>
+        <h1 className="text-lg font-semibold text-gray-900">Education</h1>
       </div>
 
       <div className="bg-gray-100 rounded-none border-b border-gray-200 px-2 py-3 mb-5">

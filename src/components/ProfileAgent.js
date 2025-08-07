@@ -98,7 +98,7 @@ const ProfileAgent = () => {
               {[
                 { title: 'Bank Details', desc: 'Banking Accounts', link: '/agent/bank-details' },
                 { title: 'KYC Documents', desc: 'KYC Document', link: '/agent/kyc-verification'},
-                { title: 'POSP Certification', desc: 'Training and certification', link: '/agent/posp-certification' },
+                { title: 'Education', desc: 'Educational Verification', link: '/agent/education' },
                 { title: 'Edit Profile', desc: 'Change how your customer see you', link: '/agent/edit-profile' },
               ].map((item, idx) => (
                 <div
