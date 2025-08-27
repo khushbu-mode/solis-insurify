@@ -2,6 +2,7 @@
 'use client';
 
 import React from "react";
+import Link from "next/link";
 
 const AuthLayout = ({ children }) => {
   const [leftContent, rightContent] = React.Children.toArray(children);
@@ -11,7 +12,15 @@ const AuthLayout = ({ children }) => {
       {/* Header */}
       <header className="bg-white py-4 px-6 shadow-sm">
         <div className="flex items-center px-6 font-bold text-purple-700">
-          <img src="/logo/Insurify_logo.png" alt="My Logo" height={40} width={'auto'} />
+          <Link href="https://dev.d20kg0w6sctiky.amplifyapp.com/" target="_blank" rel="noopener noreferrer">
+            <img
+              src="/logo/Insurify_logo.png"
+              alt="My Logo"
+              height={40}
+              width="auto"
+              className="cursor-pointer"
+            />
+          </Link>
         </div>
       </header>
 
