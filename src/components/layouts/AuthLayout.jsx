@@ -12,7 +12,7 @@ const AuthLayout = ({ children }) => {
       {/* Header */}
       <header className="bg-white py-4 px-6 shadow-sm">
         <div className="flex items-center px-6 font-bold text-purple-700">
-          <Link href="https://dev.d20kg0w6sctiky.amplifyapp.com/" target="_blank" rel="noopener noreferrer">
+          <Link href="https://www.solisinsurify.com/" target="_blank" rel="noopener noreferrer">
             <img
               src="/logo/Insurify_logo.png"
               alt="My Logo"
