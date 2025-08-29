@@ -12,22 +12,24 @@ const Signup = () => {
   const router = useRouter();
 
   const [formData, setFormData] = useState(() => {
-  if (typeof window !== 'undefined') {
-    const saved = sessionStorage.getItem('signupFormData');
-    return saved ? JSON.parse(saved) : {
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem('signupFormData');
+      return saved ? JSON.parse(saved) : {
+        firstName: '',
+        lastName: '',
+        email: '',
+        mobile: '',
+        referredByRmName: '',
+      };
+    }
+    return {
       firstName: '',
       lastName: '',
       email: '',
       mobile: '',
+      referredByRmName: '',
     };
-  }
-  return {
-    firstName: '',
-    lastName: '',
-    email: '',
-    mobile: '',
-  };
-});
+  });
 
 
   const [formError, setFormError] = useState('');
@@ -47,6 +49,7 @@ const Signup = () => {
     const newErrors = {};
     const { firstName, lastName, mobile } = formData;
 
+    if (!firstName.trim()) newErrors.firstName = 'First name is required';
     if (!firstName.trim()) newErrors.firstName = 'First name is required';
     if (!lastName.trim()) newErrors.lastName = 'Last name is required';
     if (!mobile.trim()) newErrors.mobile = 'mobile number is required';
@@ -85,14 +88,14 @@ const Signup = () => {
     <AuthLayout>
       {/* Left Side */}
       <Image
-      src={SignupImage}
-      alt="Sign up illustration"
-      className="w-[400px] h-[350px] object-contain" // or use object-cover
-      // Optionally set width and height for better optimization
-      width={600}
-      height={500}
-      priority // if this image is above the fold
-    />
+        src={SignupImage}
+        alt="Sign up illustration"
+        className="w-[400px] h-[350px] object-contain" // or use object-cover
+        // Optionally set width and height for better optimization
+        width={600}
+        height={500}
+        priority // if this image is above the fold
+      />
 
       {/* Right Side */}
       <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
@@ -173,6 +176,22 @@ const Signup = () => {
               id="email"
               name="email"
               placeholder="test@abc.com"
+              value={formData.email}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          {/* RM */}
+          <div className="mb-6 text-gray-700">
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              Referred By
+            </label>
+            <input
+              type="text"
+              id="rm"
+              name="rm"
+              placeholder="RM"
               value={formData.email}
               onChange={handleChange}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"

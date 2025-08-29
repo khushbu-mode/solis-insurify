@@ -41,7 +41,7 @@ export const authApi = createApi({
       query: ({ firstName, lastName, mobile, email, password }) => ({
         url: '/auth/send-otp-signup',
         method: 'POST',
-        body: { firstName, lastName, mobile, email },
+        body: { firstName, lastName, mobile, email, referredByRmName },
       }),
     }),
 

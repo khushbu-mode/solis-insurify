@@ -28,22 +28,22 @@ const VerifyOtp = () => {
   const [loginUser] = useLoginUserMutation(); // Used for resending OTP
 
   useEffect(() => {
-  const sendOtp = async () => {
-    if (!mobile) return;
-    try {
-      const res = await loginUser({ mobile }).unwrap();
-      setServerOtp(res?.otp || null); // ✅ show OTP
-      setCountdown(30); // Optional: cooldown
-      setIsResendActive(false);
-      setResendError('');
-    } catch (err) {
-      setResendError(err?.data?.message || 'Failed to send OTP');
-      console.error('OTP error:', err);
-    }
-  };
+    const sendOtp = async () => {
+      if (!mobile) return;
+      try {
+        const res = await loginUser({ mobile }).unwrap();
+        setServerOtp(res?.otp || null); // ✅ show OTP
+        setCountdown(30); // Optional: cooldown
+        setIsResendActive(false);
+        setResendError('');
+      } catch (err) {
+        setResendError(err?.data?.message || 'Failed to send OTP');
+        console.error('OTP error:', err);
+      }
+    };
 
-  sendOtp();
-}, [mobile]); // ✅ triggers when mobile param is available
+    sendOtp();
+  }, [mobile]); // ✅ triggers when mobile param is available
 
 
   // Countdown timer effect
@@ -57,36 +57,36 @@ const VerifyOtp = () => {
     return () => clearTimeout(timer);
   }, [countdown]);
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  if (!otp || otp.length !== 6) {
-    alert('Please enter a valid 6-digit OTP');
-    return;
-  }
-
-  try {
-    const response = await verifyOtpLogin({ mobile, otp }).unwrap();
-
-    const token = response?.access_token;
-    if (!token) {
-      alert('Verification failed. No token received.');
+    if (!otp || otp.length !== 6) {
+      alert('Please enter a valid 6-digit OTP');
       return;
     }
 
-    // ✅ Store token in cookie
-    Cookies.set('authToken', token, {
-      expires: 7,
-      secure: true,
-      sameSite: 'Strict',
-    });
+    try {
+      const response = await verifyOtpLogin({ mobile, otp }).unwrap();
 
-    router.push('/agent/profile');
-  } catch (err) {
-    console.error('OTP verification failed:', err);
-    alert(err?.data?.message || 'Something went wrong. Please try again.');
-  }
-};
+      const token = response?.access_token;
+      if (!token) {
+        alert('Verification failed. No token received.');
+        return;
+      }
+
+      // ✅ Store token in cookie
+      Cookies.set('authToken', token, {
+        expires: 7,
+        secure: true,
+        sameSite: 'Strict',
+      });
+
+      router.push('/agent/profile');
+    } catch (err) {
+      console.error('OTP verification failed:', err);
+      alert(err?.data?.message || 'Something went wrong. Please try again.');
+    }
+  };
 
 
   const handleResendOTP = async () => {
@@ -104,15 +104,15 @@ const VerifyOtp = () => {
   return (
     <>
       <AuthLayout>
-         <Image
-      src={LoginImage}
-      alt="Sign up illustration"
-      className="w-[400px] h-[350px] object-contain" // or use object-cover
-      // Optionally set width and height for better optimization
-      width={600}
-      height={500}
-      priority // if this image is above the fold
-    />
+        <Image
+          src={LoginImage}
+          alt="Sign up illustration"
+          className="w-[400px] h-[350px] object-contain" // or use object-cover
+          // Optionally set width and height for better optimization
+          width={600}
+          height={500}
+          priority // if this image is above the fold
+        />
 
         <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
           <h2 className="text-2xl font-semibold text-gray-700 mb-1">Verify your mobile number</h2>
@@ -125,11 +125,11 @@ const VerifyOtp = () => {
 
           <div className="mb-4 text-gray-700">
             <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-1">
-  Enter OTP<span className="text-red-700">*</span>
-  {serverOtp && (
-    <span className="ml-2 text-green-600 text-sm font-semibold">(OTP: {serverOtp})</span>
-  )}
-</label>
+              Enter OTP<span className="text-red-700">*</span>
+              {serverOtp && (
+                <span className="ml-2 text-green-600 text-sm font-semibold">(OTP: {serverOtp})</span>
+              )}
+            </label>
 
             <input
               type="text"
