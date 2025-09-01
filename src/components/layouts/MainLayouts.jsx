@@ -3,24 +3,24 @@
 import Header from '../../components/layouts/Header';
 import Sidebar from '../../components/layouts/Sidebar';
 
+const MainLayout = ({ children, sellFunc }) => {
+  return (
+    <div className="flex min-h-screen flex-col">
+      {/* Header */}
+      <Header sellFunc={sellFunc} />
+      
+      {/* Flex container for Sidebar and Main Content */}
+      <div className="flex flex-1">
+        {/* Sidebar */}
+        <Sidebar />
 
-const MainLayout = ({ children,sellFunc }) => {
-
-    return (
-        <div className="min-h-screen">
-            {/* Header */}
-           <Header sellFunc={sellFunc}/>
-            <div className="flex">
-                {/* Sidebar */}
-              <Sidebar/>
-
-                {/* Main Content */}
-                <main className="ml-64 flex-1 p-6 bg-primary-grey">
-                    {children}
-                </main>
-            </div>
-        </div>
-    );
+        {/* Main Content */}
+        <main className="flex-1 lg:ml-64 lg:p-6 p-2 bg-primary-grey overflow-y-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
 };
 
 export default MainLayout;
