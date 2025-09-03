@@ -51,10 +51,10 @@ const ProfileAgent = () => {
                       <img
                         src={profileData.profilePhoto}
                         alt="Profile"
-                        className="w-16 h-16 rounded-full object-cover"
+                        className="w-14 h-14 lg:w-16 lg:h-16 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs text-center font-medium px-1">
+                      <div className="w-14 h-14 lg:w-16 lg:h-16 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs text-center font-medium px-1">
                         No Photo
                       </div>
                     )}
@@ -70,9 +70,9 @@ const ProfileAgent = () => {
                 </div>
                 <button
                   onClick={() => router.push('/agent/edit-profile')}
-                  className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 lg:w-10 lg:h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer"
                 >
-                  <Pencil className='text-white' />
+                  <Pencil className='text-white w-5 h-5 lg:w-6 lg:h-6' />
                 </button>
               </div>
             </div>
@@ -84,8 +84,8 @@ const ProfileAgent = () => {
                   <h2 className="lg:text-lg text-[14px] font-bold text-gray-800">Relationship Manager</h2>
                   <p className="text-gray-600 lg:text-sm text-[12px]">{profileData?.referredByRmName}</p>
                 </div>
-                <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer">
-                  <Phone className='text-white' />
+                <button className="w-8 h-8 lg:w-10 lg:h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer">
+                  <Phone className='text-white w-5 h-5 lg:w-6 lg:h-6' />
                 </button>
               </div>
             </div>

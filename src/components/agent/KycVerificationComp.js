@@ -36,7 +36,7 @@ const KycVerificationComp = () => {
     <div className="min-h-screen bg-gray-100 flex justify-center mt-15">
       <div className="w-full max-w-7xl bg-gray-100 min-h-[1024px] pb-10">
 
-      <InnerCompHeader heading={"KYC Verification"}/>
+        <InnerCompHeader heading={"KYC Verification"} />
         {/* Main Content */}
         <div className="flex flex-col md:flex-row gap-4 px-4">
 
@@ -44,13 +44,13 @@ const KycVerificationComp = () => {
           <div className="w-full md:w-2/5 space-y-2">
             {/* Activity History Card */}
             {/* Activity History Card */}
-<div className="w-full bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-  <h2 className="text-[17px] font-semibold text-gray-800 mb-2">Activity History</h2>
+            <div className="w-full bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+              <h2 className="text-[17px] font-semibold text-gray-800 mb-2">Activity History</h2>
 
-  <div className="flex items-center justify-center h-40 rounded-xl bg-gray-50 border border-dashed border-gray-300">
-    <span className="text-gray-400 text-sm font-medium">🚧 No Activites Yet</span>
-  </div>
-</div>
+              <div className="flex items-center justify-center h-40 rounded-xl bg-gray-50 border border-dashed border-gray-300">
+                <span className="text-gray-400 text-sm font-medium">🚧 No Activites Yet</span>
+              </div>
+            </div>
 
 
             <div className="bg-white rounded-lg shadow-sm p-4 w-full max-w-lg border border-gray-200">
