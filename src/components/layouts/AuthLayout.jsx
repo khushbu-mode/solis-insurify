@@ -14,7 +14,7 @@ const AuthLayout = ({ children }) => {
         <div className="flex items-center px-6 font-bold text-purple-700">
           <Link href="https://www.solisinsurify.com/" target="_blank" rel="noopener noreferrer">
             <img
-              src="/logo/Insurify_logo.png"
+              src="/logo/Insurify-Logo.png"
               alt="My Logo"
               height={40}
               width="auto"

@@ -7,27 +7,31 @@ import AuthLayout from '../../../components/layouts/AuthLayout';
 import { useSignupMutation } from '../../../redux/api/authApi';
 import Loader from '../../../components/Loader';
 import SignupImage from '../../../../public/images/signup.png';
+import toast from "react-hot-toast";
+
 
 const Signup = () => {
   const router = useRouter();
 
   const [formData, setFormData] = useState(() => {
-  if (typeof window !== 'undefined') {
-    const saved = sessionStorage.getItem('signupFormData');
-    return saved ? JSON.parse(saved) : {
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem('signupFormData');
+      return saved ? JSON.parse(saved) : {
+        firstName: '',
+        lastName: '',
+        email: '',
+        mobile: '',
+        referredByRmName: '',
+      };
+    }
+    return {
       firstName: '',
       lastName: '',
       email: '',
       mobile: '',
+      referredByRmName: '',
     };
-  }
-  return {
-    firstName: '',
-    lastName: '',
-    email: '',
-    mobile: '',
-  };
-});
+  });
 
 
   const [formError, setFormError] = useState('');
@@ -45,8 +49,9 @@ const Signup = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    const { firstName, lastName, mobile } = formData;
+    const { firstName, lastName, mobile, referredByRmName } = formData;
 
+    if (!firstName.trim()) newErrors.firstName = 'First name is required';
     if (!firstName.trim()) newErrors.firstName = 'First name is required';
     if (!lastName.trim()) newErrors.lastName = 'Last name is required';
     if (!mobile.trim()) newErrors.mobile = 'mobile number is required';
@@ -56,43 +61,59 @@ const Signup = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    const isValid = validateForm();
-    if (!isValid) return;
+  const isValid = validateForm();
+  if (!isValid) return;
 
-    try {
-      const payload = {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        mobile: formData.mobile,
-        email: formData.email,
-      };
+  try {
+    const payload = {
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      mobile: formData.mobile,
+      email: formData.email,
+      referredByRmName: formData.referredByRmName,
+    };
 
-      const res = await signup(payload).unwrap();
-      console.log('Signup successful:', res);
-      // localStorage.setItem('signupResponse', JSON.stringify(res));
-      sessionStorage.setItem('signupFormData', JSON.stringify(formData));
-      router.push(`/agent/otp?mobile=${btoa(formData.mobile)}&pgFrom=signup`);
-    } catch (err) {
-      console.error('Signup failed:', err);
+    const res = await signup(payload).unwrap();
+    console.log("Signup successful:", res);
+
+    sessionStorage.setItem("signupFormData", JSON.stringify(formData));
+    router.push(`/agent/otp?mobile=${btoa(formData.mobile)}&pgFrom=signup`);
+  } catch (err) {
+    // RTK Query error handling
+    let errorMessage = "Something went wrong!";
+    if (err?.data?.message) {
+      errorMessage = err.data.message;
+    } else if (err?.error) {
+      errorMessage = err.error;
     }
-  };
 
+    console.error("Signup failed:", errorMessage);
+    toast.error(errorMessage);
+
+    // 👉 Show error in UI (toast / state)
+    // Example using react-hot-toast:
+    // toast.error(errorMessage);
+
+    // Or store it in state to show inline:
+    // setError(errorMessage);
+  }
+};
 
   return (
     <AuthLayout>
       {/* Left Side */}
       <Image
-      src={SignupImage}
-      alt="Sign up illustration"
-      className="w-[400px] h-[350px] object-contain" // or use object-cover
-      // Optionally set width and height for better optimization
-      width={600}
-      height={500}
-      priority // if this image is above the fold
-    />
+        src={SignupImage}
+        alt="Sign up illustration"
+        className="w-[400px] h-[350px] object-contain" // or use object-cover
+        // Optionally set width and height for better optimization
+        width={600}
+        height={500}
+        priority // if this image is above the fold
+      />
 
       {/* Right Side */}
       <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
@@ -179,9 +200,29 @@ const Signup = () => {
             />
           </div>
 
+          {/* RM */}
+          <div className="mb-6 text-gray-700">
+            <label htmlFor="referredByRmName" className="block text-sm font-medium text-gray-700 mb-1">
+              Referred By
+            </label>
+            <input
+              type="text"
+              id="referredByRmName"
+              name="referredByRmName"
+              placeholder="referredByRmName"
+              value={formData.referredByRmName}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
           {/* Error Messages */}
           {formError && <p className="text-red-500 mb-4 text-sm">{formError}</p>}
-          {error && <p className="text-red-500 mb-4 text-sm">Signup failed. Try again.</p>}
+         {error && (
+  <p className="text-red-500 text-sm">
+    {error.data?.message || "Something went wrong!"}
+  </p>
+)}
 
           <button
             type="submit"

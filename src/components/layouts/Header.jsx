@@ -32,10 +32,10 @@ const Header = ({ sellFunc }) => {
   ];
 
   return (
-    <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-8 py-3">
+    <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-2 py-3">
       <div className="flex items-center">
         <a href="/agent/profile" className="flex items-center font-bold text-purple-700">
-          <img src="/logo/Insurify_logo.png" alt="My Logo" height={30} />
+          <div className='hidden lg:block'><img src="/logo/.png" alt="My Logo" height={30} /></div>
         </a>
       </div>
 
@@ -63,13 +63,23 @@ const Header = ({ sellFunc }) => {
             </div>
           )}
 
-          <div className="mr-2">
+          {/* 👇 Hide details on mobile, show on md+ */}
+          <div className="mr-2 hidden md:block">
             <div className="text-sm font-medium text-gray-800">
-              {isLoading ? 'Loading...' : `${profileData?.firstName || ''} ${profileData?.lastName || ''}`}
+              {isLoading
+                ? "Loading..."
+                : `${profileData?.firstName || ""} ${profileData?.lastName || ""}`}
             </div>
-            <div className="text-xs text-gray-500">Agent ({profileData?.agentId || 'N/A'})</div>
+            <div className="text-xs text-gray-500">
+              Agent ({profileData?.agentId || "N/A"})
+            </div>
           </div>
-          <FontAwesomeIcon icon={faChevronDown} className="text-gray-500 text-xs" />
+
+          {/* 👇 Hide chevron on mobile, show on md+ */}
+          <FontAwesomeIcon
+            icon={faChevronDown}
+            className="text-gray-500 text-xs hidden md:block"
+          />
         </div>
 
         {isDropdownOpen && (
@@ -83,7 +93,9 @@ const Header = ({ sellFunc }) => {
                   >
                     {item.label}
                   </button>
-                  {index < dropdownItems.length - 1 && <hr className="border-gray-200" />}
+                  {index < dropdownItems.length - 1 && (
+                    <hr className="border-gray-200" />
+                  )}
                 </li>
               ))}
             </ul>

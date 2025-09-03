@@ -142,7 +142,7 @@ const KycUploadForm = () => {
                         'No Photo'
                     )}
                 </div>
-                <div className="w-full text-gray-700">
+                <div className="wmb-6 text-gray-700 grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                     <CustomTextInput
                         label="Name"
                         name="fullName"

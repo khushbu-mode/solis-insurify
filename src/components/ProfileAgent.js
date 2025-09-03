@@ -11,6 +11,8 @@ const ProfileAgent = () => {
   const router = useRouter();
   const { data: profileData, isLoading, error } = useGetProfileAgentQuery();
 
+  console.log("profiel>>>", profileData?.accountHolderName)
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -33,7 +35,7 @@ const ProfileAgent = () => {
 
         {/* Header */}
         <div className="w-full border-b border-blue-500 py-2 mb-6">
-          <h1 className="text-2xl font-semibold text-gray-800 px-4">Profile</h1>
+          <h1 className="lg:text-2xl text-[16px] font-semibold text-gray-800 px-4 lg:mt-0 mt-4">Profile</h1>
         </div>
 
         {/* Main Content */}
@@ -49,10 +51,10 @@ const ProfileAgent = () => {
                       <img
                         src={profileData.profilePhoto}
                         alt="Profile"
-                        className="w-16 h-16 rounded-full object-cover"
+                        className="w-14 h-14 lg:w-16 lg:h-16 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs text-center font-medium px-1">
+                      <div className="w-14 h-14 lg:w-16 lg:h-16 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs text-center font-medium px-1">
                         No Photo
                       </div>
                     )}
@@ -60,17 +62,17 @@ const ProfileAgent = () => {
 
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-gray-800">
+                    <h2 className="lg:text-xl text-[14px] font-bold text-gray-800">
                       {profileData?.firstName} {profileData?.lastName}
                     </h2>
-                    <p className="text-gray-600 text-sm">Agent ({profileData?.agentId})</p>
+                    <p className="text-gray-600 lg:text-sm text-[12px]">Agent ({profileData?.agentId})</p>
                   </div>
                 </div>
                 <button
                   onClick={() => router.push('/agent/edit-profile')}
-                  className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 lg:w-10 lg:h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer"
                 >
-                  <Pencil className='text-white' />
+                  <Pencil className='text-white w-5 h-5 lg:w-6 lg:h-6' />
                 </button>
               </div>
             </div>
@@ -79,11 +81,11 @@ const ProfileAgent = () => {
             <div className="bg-white rounded-lg shadow-sm p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-gray-800">Relationship Manager</h2>
-                  <p className="text-gray-600">N/A</p>
+                  <h2 className="lg:text-lg text-[14px] font-bold text-gray-800">Relationship Manager</h2>
+                  <p className="text-gray-600 lg:text-sm text-[12px]">{profileData?.referredByRmName}</p>
                 </div>
-                <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer">
-                  <Phone className='text-white' />
+                <button className="w-8 h-8 lg:w-10 lg:h-10 bg-orange-500 rounded-full flex items-center justify-center cursor-pointer">
+                  <Phone className='text-white w-5 h-5 lg:w-6 lg:h-6' />
                 </button>
               </div>
             </div>

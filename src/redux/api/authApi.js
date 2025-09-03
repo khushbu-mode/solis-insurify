@@ -38,10 +38,10 @@ export const authApi = createApi({
 
     // signup new agent
     signup: builder.mutation({
-      query: ({ firstName, lastName, mobile, email, password }) => ({
+      query: ({ firstName, lastName, mobile, email, password, referredByRmName }) => ({
         url: '/auth/send-otp-signup',
         method: 'POST',
-        body: { firstName, lastName, mobile, email },
+        body: { firstName, lastName, mobile, email, referredByRmName },
       }),
     }),
 
