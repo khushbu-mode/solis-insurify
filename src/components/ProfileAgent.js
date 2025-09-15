@@ -19,16 +19,15 @@ const ProfileAgent = () => {
   const { data: pospFlag } = useGetPospFlagQuery(userId, { skip: !userId });
 
   // decide when to show modal
- useEffect(() => {
-  if (userId && pospFlag === undefined) {
-    const alreadyPrompted = localStorage.getItem("pospFlagPrompted");
-    if (!alreadyPrompted) {
-      setIsModalOpen(true);
-      localStorage.setItem("pospFlagPrompted", "true");
+  useEffect(() => {
+    if (userId && pospFlag === undefined) {
+      const alreadyPrompted = localStorage.getItem("pospFlagPrompted");
+      if (!alreadyPrompted) {
+        setIsModalOpen(true);
+        localStorage.setItem("pospFlagPrompted", "true");
+      }
     }
-  }
-}, [userId, pospFlag]);
-
+  }, [userId, pospFlag]);
 
   if (isLoading) {
     return (
@@ -116,10 +115,10 @@ const ProfileAgent = () => {
           <div className="w-full md:w-3/5 h-full">
             <div className="bg-white rounded-lg shadow-sm">
               {[
-                { title: 'Bank Details', desc: 'Banking Accounts', link: '/agent/bank-details' },
-                { title: 'KYC Documents', desc: 'KYC Document', link: '/agent/kyc-verification'},
-                { title: 'Education', desc: 'Educational Verification', link: '/agent/education' },
-                { title: 'Edit Profile', desc: 'Change how your customer see you', link: '/agent/edit-profile' },
+                { title: 'Bank Details', desc: 'Banking Accounts', link: '/agent/bank-details', icon: '/images/account_balance.svg' },
+                { title: 'KYC Documents', desc: 'KYC Document', link: '/agent/kyc-verification', icon: '/images/assignment.svg' },
+                { title: 'Education', desc: 'Educational Verification', link: '/agent/education', icon: '/images/menu_book.svg' },
+                { title: 'Edit Profile', desc: 'Change how your customer see you', link: '/agent/edit-profile', icon: 'user' },
               ].map((item, idx) => (
                 <div
                   key={idx}
@@ -127,8 +126,13 @@ const ProfileAgent = () => {
                   className="border-b border-gray-100 cursor-pointer"
                 >
                   <div className="flex items-center p-4">
+                    {/* 🔹 Only bg updated */}
                     <div className="w-10 h-10 bg-gray-500 rounded-full flex items-center justify-center mr-4">
-                      <User />
+                      {item.icon === 'user' ? (
+                        <User className="w-5 h-5 text-gray-100" />
+                      ) : (
+                        <img src={item.icon} alt={item.title} className="w-6 h-6" />
+                      )}
                     </div>
                     <div className="flex-1">
                       <h3 className="text-gray-800 font-medium">{item.title}</h3>
@@ -146,7 +150,10 @@ const ProfileAgent = () => {
                   </div>
                   <div className="flex-1">
                     <h3 className="text-gray-800 font-medium">Settings</h3>
-                    <p className="text-gray-600 text-sm cursor-pointer" onClick={() => router.push('/agent/login')}>
+                    <p
+                      className="text-gray-600 text-sm cursor-pointer"
+                      onClick={() => router.push('/agent/login')}
+                    >
                       Logout
                     </p>
                   </div>
