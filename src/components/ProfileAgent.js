@@ -1,17 +1,34 @@
 'use client';
 
-import React from 'react';
-import { CheckCircle, Circle, Pencil, Phone, Settings, User } from "lucide-react";
+import React, { useEffect, useState } from 'react';
+import { Pencil, Phone, Settings, User } from "lucide-react";
 import ActivityHistory from './agent/ActivityHistory';
 import { useRouter } from 'next/navigation';
-import { useGetProfileAgentQuery } from '../redux/api/profileApi';
-// import Skeleton from 'react-loading-skeleton'; 
+import { useGetProfileAgentQuery, useGetPospFlagQuery } from '../redux/api/profileApi';
+import WelcomeModal from '../components/WelcomeModal'; // ✅ import modal
 
 const ProfileAgent = () => {
   const router = useRouter();
   const { data: profileData, isLoading, error } = useGetProfileAgentQuery();
 
-  console.log("profiel>>>", profileData?.accountHolderName)
+  // modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // fetch POSP flag once we have userId
+  const userId = profileData?.id;
+  const { data: pospFlag } = useGetPospFlagQuery(userId, { skip: !userId });
+
+  // decide when to show modal
+ useEffect(() => {
+  if (userId && pospFlag === undefined) {
+    const alreadyPrompted = localStorage.getItem("pospFlagPrompted");
+    if (!alreadyPrompted) {
+      setIsModalOpen(true);
+      localStorage.setItem("pospFlagPrompted", "true");
+    }
+  }
+}, [userId, pospFlag]);
+
 
   if (isLoading) {
     return (
@@ -32,6 +49,9 @@ const ProfileAgent = () => {
   return (
     <div className="min-h-[100vh] bg-gray-100 flex justify-center py-12">
       <div className="w-full max-w-7xl bg-gray-100 pb-10">
+
+        {/* ✅ Welcome Modal */}
+        <WelcomeModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
 
         {/* Header */}
         <div className="w-full border-b border-blue-500 py-2 mb-6">
@@ -58,8 +78,6 @@ const ProfileAgent = () => {
                         No Photo
                       </div>
                     )}
-
-
                   </div>
                   <div>
                     <h2 className="lg:text-xl text-[14px] font-bold text-gray-800">
@@ -116,11 +134,6 @@ const ProfileAgent = () => {
                       <h3 className="text-gray-800 font-medium">{item.title}</h3>
                       <p className="text-gray-600 text-sm">{item.desc}</p>
                     </div>
-                    {item.status && (
-                      <span className={`text-xs px-3 py-1 rounded-full ${item.status === 'Verified' ? 'bg-green-500 text-white' : 'bg-gray-300 text-gray-700'}`}>
-                        {item.status}
-                      </span>
-                    )}
                   </div>
                 </div>
               ))}

@@ -14,6 +14,7 @@ export const agentApi = createApi({
       return headers;
     },
   }),
+  tagTypes: ['PospFlag'], // ✅ add tags so we can invalidate later
   endpoints: (builder) => ({
     getBankDetails: builder.query({
       query: () => '/agent/bank-details',
@@ -49,6 +50,16 @@ export const agentApi = createApi({
         body: data,
       }),
     }),
+
+    // ✅ Add POSP flag mutation
+    updatePospFlag: builder.mutation({
+      query: ({ agentId, isExistingPosp }) => ({
+        url: `/agent/${agentId}/posp-flag`,
+        method: 'POST', // backend expects POST
+        body: isExistingPosp !== undefined ? { isExistingPosp } : {},
+      }),
+      invalidatesTags: ['PospFlag'],
+    }),
   }),
 });
 
@@ -59,4 +70,5 @@ export const {
   useUploadKycMutation,
   useGetSettingsQuery,
   useUpdateSettingsMutation,
+  useUpdatePospFlagMutation, // ✅ now you can import this in WelcomeModal
 } = agentApi;

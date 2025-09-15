@@ -116,12 +116,13 @@ console.log('Bank Details:', data);
               placeholder="Enter name"
               required
             />
-            <CustomDropdown
+            <CustomTextInput
               label="Select Bank"
               name="selectedBank"
               value={bankDetails.selectedBank}
               onChange={handleInputChange}
-              options={bankOptions}
+              // options={bankOptions}
+              placeholder='Enter Bank Name'
               required
             />
             <CustomTextInput
