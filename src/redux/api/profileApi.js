@@ -6,20 +6,23 @@ export const profileApi = createApi({
   reducerPath: 'profileApi',
   baseQuery: fetchBaseQuery({
     baseUrl: BASE_URL,
-    prepareHeaders: (headers, { getState }) => {
-      const token = Cookies.get('authToken'); 
+    prepareHeaders: (headers) => {
+      const token = Cookies.get('authToken');
       if (token) {
         headers.set('Authorization', `Bearer ${token}`);
       }
       return headers;
     },
   }),
-  tagTypes: ['Profile'],
+  tagTypes: ['Profile', 'PospFlag'],
   endpoints: (builder) => ({
+    // ✅ Get current profile
     getProfileAgent: builder.query({
       query: () => 'agent/me',
       providesTags: ['Profile'],
     }),
+
+    // ✅ Update profile
     updateProfile: builder.mutation({
       query: (body) => ({
         url: 'agent/edit-profile',
@@ -28,10 +31,18 @@ export const profileApi = createApi({
       }),
       invalidatesTags: ['Profile'],
     }),
+
+    // ✅ Fetch POSP flag by userId
+    getPospFlag: builder.query({
+      query: (userId) => `agent/${userId}/posp-flag`,
+      providesTags: ['PospFlag'],
+    }),
   }),
 });
 
+// ✅ make sure to export this!
 export const {
   useGetProfileAgentQuery,
   useUpdateProfileMutation,
+  useGetPospFlagQuery, // <--- this was missing
 } = profileApi;
