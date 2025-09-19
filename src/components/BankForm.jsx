@@ -24,29 +24,35 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
     'Bank of Baroda'
   ];
 
-useEffect(() => {
-  if (data?.data?.bankDetails) {
-    const {
-      bankName,
-      accountHolderName,
-      accountNumber,
-      ifscCode,
-      branchAddress,
-    } = data.data.bankDetails;
+  useEffect(() => {
+    if (data) {
+      const {
+        bankName,
+        accountHolderName,
+        accountNumber,
+        ifscCode,
+        branchAddress,
+        bankDocument,
+      } = data;
 
-    setBankDetails((prev) => ({
-      ...prev,
-      selectedBank: bankName || '',
-      accountHolderName: accountHolderName || '',
-      accountNumber: accountNumber || '',
-      reTypeAccountNumber: accountNumber || '',
-      ifscCode: ifscCode || '',
-      branchAddress: branchAddress || '',
-    }));
-  }
-}, [data]);
+      setBankDetails((prev) => ({
+        ...prev,
+        selectedBank: bankName || '',
+        accountHolderName: accountHolderName || '',
+        accountNumber: accountNumber || '',
+        reTypeAccountNumber: accountNumber || '',
+        ifscCode: ifscCode || '',
+        branchAddress: branchAddress || '',
+      }));
 
-console.log('Bank Details:', data);
+      if (bankDocument) {
+        setDocumentName(bankDocument.split('/').pop() || 'Uploaded Document');
+      }
+    }
+  }, [data, setBankDetails]);
+
+
+  console.log('Bank Details:', data);
 
 
   const handleInputChange = (e) => {
@@ -170,6 +176,21 @@ console.log('Bank Details:', data);
               <div className="mb-2 flex items-center text-sm font-medium text-gray-700">
                 Cancel Cheque / Bank Passbook / Bank Statement <span className="text-red-500">*</span>
               </div>
+
+              {data?.bankDocument && (
+                <div className="mb-3">
+                  <a
+                    href={data.bankDocument}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-indigo-600 underline"
+                  >
+                    View Uploaded Document
+                  </a>
+                  {/* <p className="text-gray-500 text-sm">You can re-upload to replace</p> */}
+                </div>
+              )}
+
               <CustomFilePicker
                 label={documentName || 'Upload Document'}
                 name="bankDocument"
@@ -177,6 +198,7 @@ console.log('Bank Details:', data);
                 onChange={handleFileChange}
               />
             </div>
+
           </div>
 
           {/* Action Buttons */}
@@ -190,11 +212,10 @@ console.log('Bank Details:', data);
             <button
               onClick={handleSubmit}
               disabled={!isFormValid || isLoading}
-              className={`px-8 py-3 rounded-md font-medium transition ${
-                isFormValid
+              className={`px-8 py-3 rounded-md font-medium transition ${isFormValid
                   ? 'bg-indigo-600 text-white hover:bg-indigo-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
+                }`}
             >
               {isLoading ? 'Submitting...' : 'Submit'}
             </button>
