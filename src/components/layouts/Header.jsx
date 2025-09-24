@@ -2,11 +2,10 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBell, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import { useRouter, usePathname } from 'next/navigation';
 import { useGetProfileAgentQuery, profileApi } from '../../redux/api/profileApi';
 import { agentApi } from '../../redux/api/agentApi';
-import { CirclePlus } from 'lucide-react';
 import Cookies from "js-cookie";
 import { useDispatch } from "react-redux";
 
@@ -45,25 +44,20 @@ const Header = ({ sellFunc }) => {
 
   const dropdownItems = [
     { label: 'Go to my profile', onClick: () => router.push('/agent/profile') },
-    { label: 'Log out', onClick: handleLogout }, // ✅ updated
+    { label: 'Log out', onClick: handleLogout },
   ];
 
   return (
     <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-2 py-3">
       <div className="flex items-center">
         <a href="/agent/profile" className="flex items-center font-bold text-purple-700">
-          <div className='hidden lg:block'><img src="/logo/.png" alt="My Logo" height={30} /></div>
+          <div className='hidden lg:block'>
+            <img src="/logo/.png" alt="My Logo" height={30} />
+          </div>
         </a>
       </div>
 
       <div className="flex items-center relative" ref={dropdownRef}>
-        {/* Show Sell Button only on /agent route */}
-        {pathname === '/agent' && <SellButton />}
-
-        <button className="mr-4 relative cursor-pointer">
-          {/* <FontAwesomeIcon icon={faBell} className="text-gray-600 text-xl" /> */}
-        </button>
-
         <div
           className="flex items-center cursor-pointer"
           onClick={() => setIsDropdownOpen((prev) => !prev)}
