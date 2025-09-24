@@ -4,7 +4,7 @@ import "../app/fontawesome";
 import { Toaster } from 'react-hot-toast';
 
 export const metadata = {
-  title: 'My App',
+  title: 'Solis Insurify - Admin',
   description: 'Login App',
 };
 

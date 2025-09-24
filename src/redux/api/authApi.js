@@ -47,12 +47,7 @@ export const authApi = createApi({
 
 
     // 🚪 Logout
-    logout: builder.mutation({
-      query: () => ({
-        url: '/auth/logout',
-        method: 'POST',
-      }),
-    }),
+    
   }),
 });
 
@@ -61,5 +56,4 @@ export const {
   useVerifyOtpMutation,
   useVerifyOtpLoginMutation,
   useSignupMutation,
-  useLogoutMutation,
 } = authApi;

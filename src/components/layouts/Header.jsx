@@ -4,14 +4,18 @@ import { useState, useRef, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import { useRouter, usePathname } from 'next/navigation';
-import { useGetProfileAgentQuery } from '../../redux/api/profileApi';
+import { useGetProfileAgentQuery, profileApi } from '../../redux/api/profileApi';
+import { agentApi } from '../../redux/api/agentApi';
 import { CirclePlus } from 'lucide-react';
+import Cookies from "js-cookie";
+import { useDispatch } from "react-redux";
 
 const Header = ({ sellFunc }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const router = useRouter();
-  const pathname = usePathname(); // Get current path
+  const pathname = usePathname();
+  const dispatch = useDispatch();
 
   const { data: profileData, isLoading } = useGetProfileAgentQuery();
 
@@ -26,9 +30,22 @@ const Header = ({ sellFunc }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // ✅ Logout handler
+  const handleLogout = () => {
+    try {
+      Cookies.remove("authToken"); // clear cookie
+      dispatch(agentApi.util.resetApiState());
+      dispatch(profileApi.util.resetApiState());
+    } catch (err) {
+      console.error("Logout error:", err);
+    } finally {
+      router.push("/agent/login"); // redirect
+    }
+  };
+
   const dropdownItems = [
     { label: 'Go to my profile', onClick: () => router.push('/agent/profile') },
-    { label: 'Log out', onClick: () => router.push('/agent/login') },
+    { label: 'Log out', onClick: handleLogout }, // ✅ updated
   ];
 
   return (
@@ -63,7 +80,6 @@ const Header = ({ sellFunc }) => {
             </div>
           )}
 
-          {/* 👇 Hide details on mobile, show on md+ */}
           <div className="mr-2 hidden md:block">
             <div className="text-sm font-medium text-gray-800">
               {isLoading
@@ -75,7 +91,6 @@ const Header = ({ sellFunc }) => {
             </div>
           </div>
 
-          {/* 👇 Hide chevron on mobile, show on md+ */}
           <FontAwesomeIcon
             icon={faChevronDown}
             className="text-gray-500 text-xs hidden md:block"
@@ -89,7 +104,7 @@ const Header = ({ sellFunc }) => {
                 <li key={index}>
                   <button
                     onClick={item.onClick}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-black cursor-pointer transition-colors"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-black cursor-pointer transition-colors w-full text-left"
                   >
                     {item.label}
                   </button>
@@ -107,22 +122,3 @@ const Header = ({ sellFunc }) => {
 };
 
 export default Header;
-
-// SellButton remains unchanged
-const SellButton = () => {
-  const router = useRouter();
-
-  const handleClick = () => {
-    router.push('/agent/sell-categories');
-  };
-
-  return (
-    <button
-      onClick={handleClick}
-      className="flex items-center gap-1 bg-orange-500 mx-3 hover:bg-orange-600 text-white text-lg font-medium px-4 py-2 rounded-md transition"
-    >
-      <CirclePlus />
-      Sell
-    </button>
-  );
-};

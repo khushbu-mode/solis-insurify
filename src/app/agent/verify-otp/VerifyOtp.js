@@ -1,3 +1,4 @@
+//Login with OTP verification component
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -76,9 +77,9 @@ const VerifyOtp = () => {
 
       // ✅ Store token in cookie
       Cookies.set('authToken', token, {
-        expires: 7,
-        secure: true,
-        sameSite: 'Strict',
+        // expires: 1,
+        // secure: true,
+        // sameSite: 'Strict',
       });
 
       router.push('/agent/profile');
