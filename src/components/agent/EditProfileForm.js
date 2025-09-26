@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { CustomTextInput } from '@components/custom/CustomInputs';
 import { useUpdateProfileMutation } from '../../redux/api/profileApi';
 import { useRouter } from 'next/navigation';
@@ -8,17 +8,37 @@ import toast from 'react-hot-toast';
 
 const EditProfileForm = ({ formData, handleSubmit, setFormData, profileImage, setProfileImage }) => {
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
+  const [errors, setErrors] = useState({}); // ✅ store validation errors
   const router = useRouter();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+
+    if (name === "pincode") {
+      // ✅ Keep only digits
+      let numericValue = value.replace(/\D/g, "");
+
+      // ✅ Limit to 6 digits
+      if (numericValue.length > 6) {
+        numericValue = numericValue.slice(0, 6);
+      }
+
+      setFormData((prev) => ({ ...prev, [name]: numericValue }));
+
+      // ✅ Validate length
+      if (numericValue.length !== 6) {
+        setErrors((prev) => ({ ...prev, pincode: "Pincode must be exactly 6 digits" }));
+      } else {
+        setErrors((prev) => {
+          const { pincode, ...rest } = prev;
+          return rest;
+        });
+      }
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
-  console.log('Form Data:', formData);
 
   const handleProfileImageChange = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -28,9 +48,15 @@ const EditProfileForm = ({ formData, handleSubmit, setFormData, profileImage, se
 
   const onSubmit = async (e) => {
     e.preventDefault();
+
+    // ✅ Block submit if pincode invalid
+    if (formData.pincode && formData.pincode.length !== 6) {
+      toast.error("Please enter a valid 6-digit pincode");
+      return;
+    }
+
     try {
       const data = new FormData();
-
       data.append('firstName', formData.firstName || '');
       data.append('lastName', formData.lastName || '');
       data.append('address', formData.address || '');
@@ -57,7 +83,7 @@ const EditProfileForm = ({ formData, handleSubmit, setFormData, profileImage, se
       onSubmit={onSubmit}
       className="max-w-2xl mx-auto bg-white rounded-xl p-6 md:p-8"
     >
-      {/* Profile Image with Circle Background */}
+      {/* Profile Image */}
       <div className="flex flex-col items-start gap-2 mb-6 border-b border-gray-300 pb-6">
         <div className="relative w-24 h-24 flex items-center justify-center">
           <div className="absolute w-28 h-28 rounded-full bg-blue-100 -z-10" />
@@ -139,14 +165,21 @@ const EditProfileForm = ({ formData, handleSubmit, setFormData, profileImage, se
           placeholder="Enter your address"
         />
 
-        <CustomTextInput
-          label="Pincode"
-          name="pincode"
-          type="text"
-          value={formData.pincode || ''}
-          onChange={handleChange}
-          placeholder="Enter pincode"
-        />
+        <div>
+          <CustomTextInput
+            label="Pincode"
+            name="pincode"
+            type="text"
+            value={formData.pincode || ''}
+            onChange={handleChange}
+            placeholder="Enter pincode"
+            maxLength={6} // ✅ extra safety
+            inputMode="numeric" // ✅ mobile keypad shows digits
+          />
+          {errors.pincode && (
+            <p className="text-sm text-red-600 mt-1">{errors.pincode}</p>
+          )}
+        </div>
       </div>
 
       {/* Submit Button */}

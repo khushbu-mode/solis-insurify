@@ -1,16 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Upload, ArrowLeft } from 'lucide-react';
 import { CustomFilePicker, CustomTextInput } from '@components/custom/CustomInputs';
 import { useUploadKycMutation, useSubmitKycMutation } from '../../redux/api/agentApi';
 import { useGetProfileAgentQuery } from '../../redux/api/profileApi';
-import Loader from '@components/Loader';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 
 const KycUploadForm = () => {
-    const { data: profileData, error } = useGetProfileAgentQuery();
+    const { data: profileData } = useGetProfileAgentQuery();
 
     const [formData, setFormData] = useState({
         fullName: '',
@@ -33,31 +31,44 @@ const KycUploadForm = () => {
     });
 
     const router = useRouter();
-
     const [uploadKyc] = useUploadKycMutation();
     const [submitKyc, { isLoading }] = useSubmitKycMutation();
 
     useEffect(() => {
-    if (profileData) {
-        const { user, ...rest } = profileData;
-        const all = { ...user, ...rest };
+        if (profileData) {
+            const { user, ...rest } = profileData;
+            const all = { ...user, ...rest };
 
-        setFormData({
-            ...all,
-            fullName: all.firstName || '', // use only firstName
-        });
-
-        if (profileData.documents) {
-            setDocumentUrls({
-                profilePhoto: profileData.documents.profilePhoto || '',
-                panCard: profileData.documents.panCard || '',
-                aadhaarCardFront: profileData.documents.aadhaarCardFront || '',
-                aadhaarCardBack: profileData.documents.aadhaarCardBack || '',
+            setFormData({
+                ...all,
+                fullName: all.firstName || '',
             });
-        }
-    }
-}, [profileData]);
 
+            if (profileData.documents) {
+                setDocumentUrls({
+                    profilePhoto: profileData.documents.profilePhoto || '',
+                    panCard: profileData.documents.panCard || '',
+                    aadhaarCardFront: profileData.documents.aadhaarCardFront || '',
+                    aadhaarCardBack: profileData.documents.aadhaarCardBack || '',
+                });
+            }
+        }
+    }, [profileData]);
+
+    // PAN live validation
+    const handlePanChange = (e) => {
+        let value = e.target.value.toUpperCase();
+        value = value.replace(/[^A-Z0-9]/g, ''); // only A-Z & 0-9
+        if (value.length > 10) value = value.slice(0, 10);
+        setFormData((prev) => ({ ...prev, panNumber: value }));
+    };
+
+    // Aadhaar live validation
+    const handleAadhaarChange = (e) => {
+        let value = e.target.value.replace(/\D/g, ''); // only numbers
+        if (value.length > 12) value = value.slice(0, 12);
+        setFormData((prev) => ({ ...prev, aadhaarNumber: value }));
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -67,6 +78,11 @@ const KycUploadForm = () => {
     const handleFileChange = (e) => {
         const { name, files: selectedFiles } = e.target;
         if (selectedFiles?.[0]) {
+            const MAX_SIZE = 200 * 1024; // 200KB
+            if (selectedFiles[0].size > MAX_SIZE) {
+                toast.error(`${name} must be less than 200KB`);
+                return;
+            }
             setFiles((prev) => ({ ...prev, [name]: selectedFiles[0] }));
         }
     };
@@ -75,11 +91,33 @@ const KycUploadForm = () => {
         const { panNumber, aadhaarNumber } = formData;
         const { profilePhoto, panCard, aadhaarCardFront, aadhaarCardBack } = files;
 
-        if (!panNumber || !aadhaarNumber || !profilePhoto || !panCard || !aadhaarCardFront || !aadhaarCardBack) {
-            toast.error('Please fill all fields and upload all required documents');
+        // Regex validations
+        const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+        const aadhaarRegex = /^\d{12}$/;
+
+        if (!panRegex.test(panNumber)) {
+            toast.error('Invalid PAN Number format (e.g., ABCDE1234F)');
+            return;
+        }
+        if (!aadhaarRegex.test(aadhaarNumber)) {
+            toast.error('Invalid Aadhaar Number (must be 12 digits)');
             return;
         }
 
+        // File validations
+        const MAX_SIZE = 200 * 1024;
+        for (let [key, file] of Object.entries(files)) {
+            if (!file) {
+                toast.error(`Please upload ${key}`);
+                return;
+            }
+            if (file.size > MAX_SIZE) {
+                toast.error(`${key} must be less than 200KB`);
+                return;
+            }
+        }
+
+        // FormData upload
         const form = new FormData();
         form.append('panNumber', panNumber);
         form.append('aadhaarNumber', aadhaarNumber);
@@ -169,8 +207,9 @@ const KycUploadForm = () => {
                     label="PAN Number"
                     name="panNumber"
                     value={formData.panNumber}
-                    onChange={handleChange}
+                    onChange={handlePanChange}
                     placeholder="Enter your PAN"
+                    maxLength={10}
                     required
                 />
                 <CustomFilePicker
@@ -189,8 +228,9 @@ const KycUploadForm = () => {
                     label="Aadhaar Number"
                     name="aadhaarNumber"
                     value={formData.aadhaarNumber}
-                    onChange={handleChange}
+                    onChange={handleAadhaarChange}
                     placeholder="Enter Aadhaar number"
+                    maxLength={12}
                     required
                 />
                 <CustomFilePicker
@@ -218,8 +258,7 @@ const KycUploadForm = () => {
                     onClick={() => router.push('/agent/profile')}
                     className="flex items-center text-sm text-gray-700 hover:underline"
                 >
-                    {/* <ArrowLeft className="w-4 h-4 mr-2" /> */}
-                    {/* Back Profile */}
+                    Back Profile
                 </button>
                 <button
                     onClick={handleSubmit}
