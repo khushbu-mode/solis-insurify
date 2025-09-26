@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { CustomDropdown, CustomTextInput, CustomFilePicker } from './custom/CustomInputs';
+import { CustomTextInput, CustomFilePicker } from './custom/CustomInputs';
 import { useSubmitBankDetailsMutation } from '../redux/api/agentApi';
 import { useGetProfileAgentQuery } from '../redux/api/profileApi';
 import toast from 'react-hot-toast';
@@ -11,19 +11,12 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
   const [submitBankDetails, { isLoading }] = useSubmitBankDetailsMutation();
   const [bankDocument, setBankDocument] = useState(null);
   const [documentName, setDocumentName] = useState('');
+  const [retypeError, setRetypeError] = useState(''); // inline error for retype
   const router = useRouter();
 
-  const { data, isLoading: isFetchingProfile } = useGetProfileAgentQuery();
+  const { data } = useGetProfileAgentQuery();
 
-  const bankOptions = [
-    'State Bank of India',
-    'HDFC Bank',
-    'ICICI Bank',
-    'Axis Bank',
-    'Punjab National Bank',
-    'Bank of Baroda'
-  ];
-
+  // Prefill from profile
   useEffect(() => {
     if (data) {
       const {
@@ -51,18 +44,33 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
     }
   }, [data, setBankDetails]);
 
-
-  console.log('Bank Details:', data);
-
+  // 🔁 Validate whenever either field changes (fixes your issue)
+  useEffect(() => {
+    if (!bankDetails?.reTypeAccountNumber) {
+      setRetypeError('');
+      return;
+    }
+    if (bankDetails.accountNumber === bankDetails.reTypeAccountNumber) {
+      setRetypeError('');
+    } else {
+      setRetypeError('Account numbers do not match');
+    }
+  }, [bankDetails.accountNumber, bankDetails.reTypeAccountNumber]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setBankDetails({ ...bankDetails, [name]: value });
+    // Update state first; validation is handled by the effect above
+    setBankDetails((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Validate file size (200 KB = 200 * 1024 bytes)
+      if (file.size > 200 * 1024) {
+        toast.error('File size should not exceed 200 KB');
+        return;
+      }
       setBankDocument(file);
       setDocumentName(file.name);
     }
@@ -79,6 +87,12 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
     bankDocument;
 
   const handleSubmit = async () => {
+    if (bankDetails.accountNumber !== bankDetails.reTypeAccountNumber) {
+      setRetypeError('Account numbers do not match');
+      toast.error('Account numbers do not match');
+      return;
+    }
+
     if (!isFormValid) {
       toast.error('Please fill all required fields and upload document');
       return;
@@ -127,8 +141,7 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
               name="selectedBank"
               value={bankDetails.selectedBank}
               onChange={handleInputChange}
-              // options={bankOptions}
-              placeholder='Enter Bank Name'
+              placeholder="Enter Bank Name"
               required
             />
             <CustomTextInput
@@ -139,14 +152,19 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
               placeholder="Enter account number"
               required
             />
-            <CustomTextInput
-              label="Re-Type Account Number"
-              name="reTypeAccountNumber"
-              value={bankDetails.reTypeAccountNumber}
-              onChange={handleInputChange}
-              placeholder="Re-enter account number"
-              required
-            />
+            <div>
+              <CustomTextInput
+                label="Re-Type Account Number"
+                name="reTypeAccountNumber"
+                value={bankDetails.reTypeAccountNumber}
+                onChange={handleInputChange}
+                placeholder="Re-enter account number"
+                required
+              />
+              {retypeError && (
+                <p className="text-sm text-red-600 mt-1">{retypeError}</p>
+              )}
+            </div>
             <CustomTextInput
               label="IFSC Code"
               name="ifscCode"
@@ -187,18 +205,17 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
                   >
                     View Uploaded Document
                   </a>
-                  {/* <p className="text-gray-500 text-sm">You can re-upload to replace</p> */}
                 </div>
               )}
 
               <CustomFilePicker
-                label={documentName || 'Upload Document'}
+                label="Upload Document"
                 name="bankDocument"
                 accept=".pdf, .jpeg, .jpg, .png"
                 onChange={handleFileChange}
               />
-            </div>
 
+            </div>
           </div>
 
           {/* Action Buttons */}
