@@ -51,6 +51,28 @@ export const agentApi = createApi({
       }),
     }),
 
+    //patchBankApi
+    updateBankDetails: builder.mutation({
+      query: (formData) => ({
+        url: '/agent/bank-details',
+        method: 'PATCH',
+        body: formData,
+      }),
+      invalidatesTags: ['BankDetails'],
+    }),
+
+
+    //patchUploadKyc
+    uploadKyc: builder.mutation({
+      query: (formData) => ({
+        url: '/agent/upload-kyc',
+        method: 'PATCH',
+        body: formData, // ← FormData directly
+      }),
+    }),
+
+
+
     // ✅ Add POSP flag mutation
     updatePospFlag: builder.mutation({
       query: ({ agentId, isExistingPosp }) => ({
@@ -67,8 +89,9 @@ export const {
   useGetBankDetailsQuery,
   useSubmitBankDetailsMutation,
   useSubmitKycMutation,
-  useUploadKycMutation,
   useGetSettingsQuery,
   useUpdateSettingsMutation,
+  useUpdateBankDetailsMutation,
+  useUploadKycMutation,
   useUpdatePospFlagMutation, // ✅ now you can import this in WelcomeModal
 } = agentApi;
