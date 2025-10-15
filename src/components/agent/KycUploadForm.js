@@ -187,7 +187,7 @@ const KycUploadForm = () => {
           )}
         </div>
 
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-end text-gray-700">
           <CustomTextInput
             label="Name"
             name="fullName"
@@ -215,7 +215,7 @@ const KycUploadForm = () => {
       )}
 
       {/* PAN Section */}
-      <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+      <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4 items-end text-gray-700">
         <CustomTextInput
           label="PAN Number"
           name="panNumber"
@@ -280,7 +280,7 @@ const KycUploadForm = () => {
           disabled={isUploading || isSubmitting}
           className="bg-indigo-600 text-white px-5 py-2 rounded-md text-sm hover:bg-indigo-700 transition disabled:opacity-50"
         >
-          {isUploading || isSubmitting ? 'Uploading...' : 'Save and Proceed'}
+          {isUploading || isSubmitting ? 'Uploading...' : 'Save and Update'}
         </button>
       </div>
     </div>
