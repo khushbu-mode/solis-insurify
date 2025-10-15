@@ -61,46 +61,48 @@ const Signup = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    const isValid = validateForm();
-    if (!isValid) return;
+  const isValid = validateForm();
+  if (!isValid) return;
 
-    try {
-      const payload = {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        mobile: formData.mobile,
-        email: formData.email,
-        referredByRmName: formData.referredByRmName,
-      };
+  try {
+    const payload = {
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      mobile: formData.mobile,
+      email: formData.email,
+      referredByRmName: formData.referredByRmName,
+    };
 
-      const res = await signup(payload).unwrap();
-      console.log("Signup successful:", res);
+    const res = await signup(payload).unwrap();
+    console.log("Signup successful:", res);
 
-      sessionStorage.setItem("signupFormData", JSON.stringify(formData));
-      router.push(`/agent/otp?mobile=${btoa(formData.mobile)}&pgFrom=signup`);
-    } catch (err) {
-      // RTK Query error handling
-      let errorMessage = "Something went wrong!";
-      if (err?.data?.message) {
-        errorMessage = err.data.message;
-      } else if (err?.error) {
-        errorMessage = err.error;
-      }
+    // ✅ Extract OTP from backend response
+    const otpFromServer = res?.data?.otp || '';
 
-      console.error("Signup failed:", errorMessage);
-      toast.error(errorMessage);
+    // ✅ Save form data locally (if needed later)
+    sessionStorage.setItem("signupFormData", JSON.stringify(formData));
 
-      // 👉 Show error in UI (toast / state)
-      // Example using react-hot-toast:
-      // toast.error(errorMessage);
+    // ✅ Redirect to OTP verification page WITH OTP in URL
+    router.push(
+      `/agent/otp?mobile=${btoa(formData.mobile)}&otp=${otpFromServer}&pgFrom=signup`
+    );
 
-      // Or store it in state to show inline:
-      // setError(errorMessage);
+  } catch (err) {
+    let errorMessage = "Something went wrong!";
+    if (err?.data?.message) {
+      errorMessage = err.data.message;
+    } else if (err?.error) {
+      errorMessage = err.error;
     }
-  };
+
+    console.error("Signup failed:", errorMessage);
+    toast.error(errorMessage);
+  }
+};
+
 
   return (
     <AuthLayout>

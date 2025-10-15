@@ -1,28 +1,29 @@
-//Signup with OTP verification component
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AuthLayout from '@components/layouts/AuthLayout';
-import { useVerifyOtpLoginMutation, useVerifyOtpMutation, useSignupMutation } from '../../../redux/api/authApi';
+import {
+  useVerifyOtpLoginMutation,
+  useVerifyOtpMutation,
+} from '../../../redux/api/authApi';
 import Cookies from 'js-cookie';
 import SignupImage from '../../../../public/images/signup.png';
-
-
-
-
 
 const OtpClient = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [otp, setOtp] = useState('');
+
   const [verifyOtp, { isLoading }] = useVerifyOtpMutation();
   const [verifyOtpLogin, { isLoading: isLoadingLogin }] = useVerifyOtpLoginMutation();
 
+  // ✅ Decode mobile and read OTP from query string
   const mobile = atob(searchParams.get('mobile') || '') || '';
   const pgFrom = searchParams.get('pgFrom') || '';
+  const serverOtp = searchParams.get('otp'); // ← OTP from backend response
 
   const handleVerify = async () => {
     if (!otp || otp.length !== 6) {
@@ -38,18 +39,14 @@ const OtpClient = () => {
 
       console.log('🔍 API Response:', response);
 
-      // ✅ Extract token safely (covers all API formats)
+      // ✅ Extract token safely
       let token = null;
-
-      if (response?.data?.access_token) {
-        token = response.data.access_token;
-      } else if (response?.access_token) {
-        token = response.access_token;
-      } else if (typeof response?.data === 'string' && response.data.startsWith('token:')) {
+      if (response?.data?.access_token) token = response.data.access_token;
+      else if (response?.access_token) token = response.access_token;
+      else if (typeof response?.data === 'string' && response.data.startsWith('token:'))
         token = response.data.replace('token:', '').trim();
-      } else if (typeof response === 'string' && response.startsWith('token:')) {
+      else if (typeof response === 'string' && response.startsWith('token:'))
         token = response.replace('token:', '').trim();
-      }
 
       if (!token) {
         alert('Verification failed. No token received.');
@@ -57,10 +54,7 @@ const OtpClient = () => {
         return;
       }
 
-      // ✅ Save token in cookies
       Cookies.set('authToken', token);
-
-      // ✅ Redirect to profile
       router.push('/agent/profile');
     } catch (error) {
       console.error('OTP verification failed:', error);
@@ -85,6 +79,7 @@ const OtpClient = () => {
           <h1 className="text-2xl font-semibold text-gray-800 mb-4">
             Verify your mobile number
           </h1>
+
           <p className="text-gray-600 mb-6">
             We've sent an OTP to {mobile}{' '}
             <a
@@ -95,12 +90,23 @@ const OtpClient = () => {
             </a>
           </p>
 
+          {/* ✅ Display OTP from backend for testing */}
+          {serverOtp ? (
+            <div className="mb-2 text-green-600 text-sm font-semibold">
+              (Enter OTP: {serverOtp})
+            </div>
+          ) : (
+            <div className="mb-2 text-gray-400 text-sm italic">
+              Waiting for OTP...
+            </div>
+          )}
+
           <div className="mb-6 text-gray-700">
             <label
               htmlFor="otp"
               className="block text-sm font-medium text-gray-700 mb-2"
             >
-              Enter OTP <span className="text-red-600">*</span>
+              {/* Enter OTP <span className="text-red-600">*</span> */}
             </label>
             <input
               type="text"

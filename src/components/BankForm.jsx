@@ -19,36 +19,43 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
   const router = useRouter();
   const { data, refetch } = useGetProfileAgentQuery();
 
+  const sanitizeValue = (val) => {
+    if (!val || val === "string" || val === "null" || val === "undefined") return "";
+    return val;
+  };
+
+
   // Prefill from profile
-  useEffect(() => {
-    if (data) {
-      const {
-        bankName,
-        accountHolderName,
-        accountNumber,
-        ifscCode,
-        branchAddress,
-        bankDocument,
-      } = data;
+ useEffect(() => {
+  if (data) {
+    const {
+      bankName,
+      accountHolderName,
+      accountNumber,
+      ifscCode,
+      branchAddress,
+      bankDocument,
+    } = data;
 
-      const hasExistingData =
-        bankName || accountHolderName || accountNumber || ifscCode || branchAddress || bankDocument;
-      setIsExistingUser(!!hasExistingData);
+    const hasExistingData =
+      bankName || accountHolderName || accountNumber || ifscCode || branchAddress || bankDocument;
+    setIsExistingUser(!!hasExistingData);
 
-      setBankDetails({
-        selectedBank: bankName || '',
-        accountHolderName: accountHolderName || '',
-        accountNumber: accountNumber || '',
-        reTypeAccountNumber: accountNumber || '',
-        ifscCode: ifscCode || '',
-        branchAddress: branchAddress || '',
-      });
+    // ✅ Sanitize all fields
+    setBankDetails({
+      selectedBank: sanitizeValue(bankName),
+      accountHolderName: sanitizeValue(accountHolderName),
+      accountNumber: sanitizeValue(accountNumber),
+      reTypeAccountNumber: sanitizeValue(accountNumber),
+      ifscCode: sanitizeValue(ifscCode),
+      branchAddress: sanitizeValue(branchAddress),
+    });
 
-      if (bankDocument) {
-        setDocumentName(bankDocument.split('/').pop() || 'Uploaded Document');
-      }
+    if (bankDocument && bankDocument !== "string") {
+      setDocumentName(bankDocument.split("/").pop() || "Uploaded Document");
     }
-  }, [data, setBankDetails]);
+  }
+}, [data, setBankDetails]);
 
   // Validate retype account number
   useEffect(() => {
@@ -280,11 +287,10 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
             <button
               onClick={handleSubmit}
               disabled={!isFormValid || isSubmitting}
-              className={`px-8 py-3 rounded-md font-medium transition ${
-                isFormValid
+              className={`px-8 py-3 rounded-md font-medium transition ${isFormValid
                   ? 'bg-green-600 text-white hover:bg-green-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
+                }`}
             >
               {isSubmitting ? 'Submitting...' : 'Submit'}
             </button>
@@ -293,11 +299,10 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
             <button
               onClick={handleUpdate}
               disabled={!isUpdateValid || isUpdating}
-              className={`px-8 py-3 rounded-md font-medium transition ${
-                isUpdateValid
+              className={`px-8 py-3 rounded-md font-medium transition ${isUpdateValid
                   ? 'bg-indigo-600 text-white hover:bg-indigo-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
+                }`}
             >
               {isUpdating ? 'Updating...' : 'Update'}
             </button>
