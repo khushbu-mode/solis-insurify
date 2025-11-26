@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
 import { Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function BankDetailsPage() {
   const [uploadedFile, setUploadedFile] = useState(null);
+  const router = useRouter();
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
@@ -33,15 +35,15 @@ export default function BankDetailsPage() {
         {/* Form */}
         <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-6">
 
-          <Input label="Account Holder Name*" placeholder="John Doe" />
+          <Input label="Account Holder Name*" placeholder="John Doe" className="md:col-span-2" />
 
-          <Select label="Select Bank*" options={["State Bank Of India", "HDFC Bank", "ICICI Bank"]} />
+          <Select label="Select Bank*" options={["State Bank Of India", "HDFC Bank", "ICICI Bank"]} className="md:col-span-2"/>
 
-          <Input label="Account Number*" placeholder="20022722693" />
+          <Input label="Account Number*" placeholder="20022722693" className="md:col-span-2"/>
 
-          <Input label="Re-Type Account Number*" placeholder="200227266298" />
+          <Input label="Re-Type Account Number*" placeholder="200227266298" className="md:col-span-2"/>
 
-          <Input label="IFSC Code*" placeholder="SBIN0058662" />
+          <Input label="IFSC Code*" placeholder="SBIN0058662" className="md:col-span-2"/>
 
           <Input
             label="City Address*"
@@ -98,15 +100,22 @@ export default function BankDetailsPage() {
         </div>
 
         {/* Buttons */}
-        <div className="flex justify-end gap-4 mt-10">
-          <button className="bg-gray-100 text-gray-600 px-6 py-2 rounded-lg">
-            Cancel
-          </button>
+       <div className="flex justify-end gap-4 mt-10">
+  <button
+    className="bg-gray-100 text-gray-600 px-6 py-2 rounded-lg"
+    onClick={() => router.push("/agent-profile")}
+  >
+    Cancel
+  </button>
 
-          <button className="bg-[#2E2E8F] text-white px-8 py-2 rounded-lg hover:bg-blue-900">
-            Submit
-          </button>
-        </div>
+  <button
+    className="bg-[#2E2E8F] text-white px-8 py-2 rounded-lg hover:bg-blue-900"
+    onClick={() => router.push("/agent-profile")}
+  >
+    Submit
+  </button>
+</div>
+
       </div>
     </div>
   );
@@ -126,9 +135,9 @@ function Input({ label, placeholder, className }) {
   );
 }
 
-function Select({ label, options }) {
+function Select({ label, options, className }) {
   return (
-    <div>
+    <div className={className}>
       <label className="text-sm text-gray-700">{label}</label>
       <select className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-700">
         <option value="">Select</option>
@@ -141,3 +150,4 @@ function Select({ label, options }) {
     </div>
   );
 }
+
