@@ -29,12 +29,15 @@ export default function Sidebar() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
 
+  // ❗ API will set this later, for now user just signed up
+  const [isRestrictedUser, setIsRestrictedUser] = useState(true);
+
   const toggleMenu = (label) =>
     setOpenMenus((prev) => ({ ...prev, [label]: !prev[label] }));
 
   const handleSidebarToggle = () => setSidebarOpen((prev) => !prev);
 
-  // Track desktop breakpoint so we can set aria-hidden correctly without SSR window issues
+  // Track desktop breakpoint (important for SSR-safe rendering)
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
     const onChange = () => setIsDesktop(mq.matches);
@@ -43,9 +46,18 @@ export default function Sidebar() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // ❗ Fields disabled for new/signup users
+  const restrictedLabels = ['Lead', 'Business', 'Claim', 'Learn', 'Help'];
+
+  // Add disabled flags to menu items
+  const finalMenuItems = menuItems.map((item) => ({
+    ...item,
+    disabled: isRestrictedUser && restrictedLabels.includes(item.label),
+  }));
+
   return (
     <>
-      {/* Hamburger (mobile + tablet) */}
+      {/* Hamburger Button (Mobile + Tablet) */}
       {!sidebarOpen && (
         <button
           className="lg:hidden fixed top-4 left-4 z-40 p-2 bg-white rounded shadow text-gray-700"
@@ -59,12 +71,12 @@ export default function Sidebar() {
       {/* Sidebar */}
       <aside
         className={`fixed top-0 left-0 h-full w-64 bg-white shadow-sm z-30 transform transition-transform duration-300 ease-in-out
-        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
         aria-hidden={!isDesktop && !sidebarOpen}
       >
         <nav className="py-4">
           <ul>
-            {/* Header (logo + close on < lg) */}
+            {/* Logo + Close Button */}
             <li className="flex items-center justify-between px-4">
               <a href="/agent-profile" className="flex items-center font-bold text-purple-700">
                 <img src="/logo/Insurify_logo.png" alt="Insurify" height={30} />
@@ -79,16 +91,27 @@ export default function Sidebar() {
               </button>
             </li>
 
-            {/* Menu items */}
-            {menuItems.map(({ icon, label, children }) => (
+            {/* Sidebar Menu Items */}
+            {finalMenuItems.map(({ icon, label, children, disabled }) => (
               <li key={label}>
                 <button
-                  onClick={() => children && toggleMenu(label)}
-                  className="w-full flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100 focus:outline-none"
+                  onClick={() => !disabled && children && toggleMenu(label)}
+                  disabled={disabled}
+                  className={`w-full flex items-center px-6 py-3 
+                    ${
+                      disabled
+                        ? 'text-gray-300 cursor-not-allowed'
+                        : 'text-gray-700 hover:bg-gray-100'
+                    }
+                  `}
                 >
-                  <FontAwesomeIcon icon={icon} className="mr-3 text-gray-500" />
+                  <FontAwesomeIcon
+                    icon={icon}
+                    className={`mr-3 ${disabled ? 'text-gray-300' : 'text-gray-500'}`}
+                  />
                   <span className="flex-1 text-left">{label}</span>
-                  {children && (
+
+                  {children && !disabled && (
                     <FontAwesomeIcon
                       icon={openMenus[label] ? faChevronDown : faChevronRight}
                       className="text-xs text-gray-400"
@@ -96,11 +119,15 @@ export default function Sidebar() {
                   )}
                 </button>
 
-                {children && openMenus[label] && (
+                {/* Child Menu (Only if not disabled) */}
+                {children && openMenus[label] && !disabled && (
                   <ul className="ml-10 text-sm text-gray-600">
                     {children.map((child) => (
                       <li key={child.label}>
-                        <a href={child.href} className="block px-4 py-2 hover:bg-gray-100 rounded">
+                        <a
+                          href={child.href}
+                          className="block px-4 py-2 hover:bg-gray-100 rounded"
+                        >
                           {child.label}
                         </a>
                       </li>
@@ -113,7 +140,7 @@ export default function Sidebar() {
         </nav>
       </aside>
 
-      {/* Overlay for drawer mode */}
+      {/* Drawer Overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black/40 z-20 lg:hidden"
