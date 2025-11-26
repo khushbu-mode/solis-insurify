@@ -163,7 +163,7 @@ const KycUploadForm = () => {
       await submitKyc(payload).unwrap();
       toast.success('KYC submitted successfully');
 
-      setTimeout(() => router.push('/agent/profile'), 2000);
+      setTimeout(() => router.push('/agent-profile'), 2000);
     } catch (err) {
       console.error('KYC process failed:', err?.data || err);
       toast.error(err?.data?.message || err?.message || 'KYC upload/submit failed');
@@ -270,7 +270,7 @@ const KycUploadForm = () => {
       {/* Buttons */}
       <div className="flex justify-between items-center mt-6">
         <button
-          onClick={() => router.push('/agent/profile')}
+          onClick={() => router.push('/agent-profile')}
           className="flex items-center text-sm text-gray-700 hover:underline"
         >
           Back Profile

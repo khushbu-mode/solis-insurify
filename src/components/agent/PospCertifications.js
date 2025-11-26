@@ -43,7 +43,7 @@ const EducationDetailsForm = () => {
     try {
       const result = await submitTraining(formData).unwrap();
       toast.success(result?.message || "Training material info submitted successfully!");
-      router.push("/agent/profile");
+      router.push("/agent-profile");
     } catch (error) {
       toast.error(error?.data?.message || "Submission failed. Please try again.");
     }

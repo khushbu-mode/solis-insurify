@@ -155,7 +155,7 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
 
       // ✅ Redirect to Profile
       setTimeout(() => {
-        router.push('/agent/profile');
+        router.push('/agent-profile');
       }, 1500);
     } catch (err) {
       console.error('Bank submission failed:', err);
@@ -179,7 +179,7 @@ const BankForm = ({ setActiveTab, bankDetails, setBankDetails }) => {
 
       // ✅ Redirect to Profile after update
       setTimeout(() => {
-        router.push('/agent/profile');
+        router.push('/agent-profile');
       }, 1500);
     } catch (err) {
       console.error('Bank update failed:', err);

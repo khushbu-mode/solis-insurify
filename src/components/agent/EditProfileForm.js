@@ -70,7 +70,7 @@ const EditProfileForm = ({ formData, handleSubmit, setFormData, profileImage, se
       await updateProfile(data).unwrap();
       toast.success('Profile updated successfully');
       setTimeout(() => {
-        router.push('/agent/profile');
+        router.push('/agent-profile');
       }, 2000);
     } catch (error) {
       console.error('Profile update error:', error);

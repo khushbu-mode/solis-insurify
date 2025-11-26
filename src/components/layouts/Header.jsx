@@ -43,14 +43,14 @@ const Header = ({ sellFunc }) => {
   };
 
   const dropdownItems = [
-    { label: 'Go to my profile', onClick: () => router.push('/agent/profile') },
+    { label: 'Go to my profile', onClick: () => router.push('/agent-profile') },
     { label: 'Log out', onClick: handleLogout },
   ];
 
   return (
     <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-2 py-3">
       <div className="flex items-center">
-        <a href="/agent/profile" className="flex items-center font-bold text-purple-700">
+        <a href="/agent-profile" className="flex items-center font-bold text-purple-700">
           <div className='hidden lg:block'>
             <img src="/logo/.png" alt="My Logo" height={30} />
           </div>

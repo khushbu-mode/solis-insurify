@@ -16,7 +16,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 const menuItems = [
-  { icon: faHome, label: 'Home', children: [{ label: 'Dashboard', href: '/agent/profile' }] },
+  { icon: faHome, label: 'Home', children: [{ label: 'Dashboard', href: '/agent-profile' }] },
   { icon: faUserFriends, label: 'Lead', children: [{ label: 'New Lead', href: '#' }, { label: 'Lead History', href: '#' }] },
   { icon: faBriefcase, label: 'Business', children: [{ label: 'Overview', href: '#' }, { label: 'Reports', href: '#' }, { label: 'Settings', href: '#' }] },
   { icon: faFileAlt, label: 'Claim', children: [{ label: 'New Claim', href: '#' }, { label: 'Track Claim', href: '#' }] },
@@ -66,7 +66,7 @@ export default function Sidebar() {
           <ul>
             {/* Header (logo + close on < lg) */}
             <li className="flex items-center justify-between px-4">
-              <a href="/agent/profile" className="flex items-center font-bold text-purple-700">
+              <a href="/agent-profile" className="flex items-center font-bold text-purple-700">
                 <img src="/logo/Insurify_logo.png" alt="Insurify" height={30} />
               </a>
 

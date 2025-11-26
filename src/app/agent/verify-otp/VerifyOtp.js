@@ -71,7 +71,7 @@ const VerifyOtp = () => {
 
       // ✅ Save token & redirect
       Cookies.set('authToken', token);
-      router.push('/agent/profile');
+      router.push('/agent-profile');
     } catch (err) {
       console.error('OTP verification failed:', err);
       alert(err?.data?.message || 'Something went wrong. Please try again.');

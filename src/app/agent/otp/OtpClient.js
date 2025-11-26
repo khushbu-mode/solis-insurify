@@ -55,7 +55,7 @@ const OtpClient = () => {
       }
 
       Cookies.set('authToken', token);
-      router.push('/agent/profile');
+      router.push('/agent-profile');
     } catch (error) {
       console.error('OTP verification failed:', error);
       const apiMessage = error?.data?.message || 'Something went wrong. Please try again.';
