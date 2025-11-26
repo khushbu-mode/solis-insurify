@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { Upload, User } from "lucide-react";
+import { useRouter } from "next/navigation";
+
 
 export default function AgentProfile() {
+    const router = useRouter();
     return (
         <div className="p-6 mt-4">
 
@@ -83,9 +86,13 @@ export default function AgentProfile() {
                         <p className="font-medium">Bank Name</p>
                         <p className="text-sm text-gray-500">Account Number</p>
                     </div>
-                    <button className="px-4 py-1 bg-white border rounded-lg text-sm text-gray-500">
+                    <button
+                        onClick={() => router.push("/add-bank-details")}
+                        className="px-4 py-1 bg-white border rounded-lg text-sm text-gray-500"
+                    >
                         Add
                     </button>
+
                 </div>
 
                 {/* REFERRAL SECTION */}
