@@ -110,11 +110,15 @@ export default function AgentProfile() {
                 </div>
 
                 {/* SUBMIT BUTTON */}
-                <div className="flex justify-end mt-6">
-                    <button className="bg-gray-300 text-gray-600 px-6 py-2 rounded-lg ">
-                        Submit Documents →
-                    </button>
-                </div>
+               <div className="flex justify-end mt-6">
+  <button
+    className="bg-gray-300 text-gray-600 px-6 py-2 rounded-lg"
+    onClick={() => router.push("/verification-details")}
+  >
+    Submit Documents →
+  </button>
+</div>
+
             </div>
         </div>
     );
