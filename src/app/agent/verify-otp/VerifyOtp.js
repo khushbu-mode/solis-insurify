@@ -106,11 +106,11 @@ const VerifyOtp = () => {
           </div>
 
           {/* ✅ Show OTP from API response for testing */}
-          {serverOtp && (
+          {/* {serverOtp && (
             <div className="mb-2 text-green-600 text-sm font-semibold">
               (Enter OTP: {serverOtp})
             </div>
-          )}
+          )} */}
 
           <div className="mb-4 text-gray-700">
             <label
