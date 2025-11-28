@@ -26,20 +26,6 @@ export const agentApi = createApi({
         body: formData,
       }),
     }),
-    submitKyc: builder.mutation({
-      query: (data) => ({
-        url: '/agent/submit-kyc',
-        method: 'POST',
-        body: data,
-      }),
-    }),
-    uploadKyc: builder.mutation({
-      query: (formData) => ({
-        url: '/agent/upload-kyc',
-        method: 'POST',
-        body: formData,
-      }),
-    }),
     getSettings: builder.query({
       query: () => '/agent/settings',
     }),
@@ -66,8 +52,15 @@ export const agentApi = createApi({
     uploadKyc: builder.mutation({
       query: (formData) => ({
         url: '/agent/upload-kyc',
-        method: 'PATCH',
+        method: 'POST',
         body: formData, // ← FormData directly
+      }),
+    }),
+    patchUploadKyc: builder.mutation({
+      query: (body) => ({
+        url: '/agent/upload-kyc',
+        method: 'PATCH',
+        body,
       }),
     }),
 
@@ -88,10 +81,10 @@ export const agentApi = createApi({
 export const {
   useGetBankDetailsQuery,
   useSubmitBankDetailsMutation,
-  useSubmitKycMutation,
   useGetSettingsQuery,
   useUpdateSettingsMutation,
   useUpdateBankDetailsMutation,
   useUploadKycMutation,
+  usePatchUploadKycMutation,
   useUpdatePospFlagMutation, // ✅ now you can import this in WelcomeModal
 } = agentApi;

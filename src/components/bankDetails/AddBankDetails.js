@@ -1,11 +1,23 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  useSubmitBankDetailsMutation,
+  useUpdateBankDetailsMutation,
+  useGetBankDetailsQuery,
+} from "../../redux/api/agentApi";
+import { useGetProfileAgentQuery } from "../../redux/api/profileApi";
 
 export default function BankDetailsPage() {
   const router = useRouter();
+  const { data: bankData } = useGetBankDetailsQuery();
+   const { data: profileData } = useGetProfileAgentQuery();
+  const [submitBank, { isLoading: isSubmitting }] = useSubmitBankDetailsMutation();
+  const [updateBank, { isLoading: isUpdating }] = useUpdateBankDetailsMutation();
+  const existingBankDoc = bankData?.bankDocument || profileData?.bankDocument;
+  const hasExistingDoc = Boolean(existingBankDoc);
 
   // FORM STATES
   const [form, setForm] = useState({
@@ -19,7 +31,25 @@ export default function BankDetailsPage() {
   });
 
   const [errors, setErrors] = useState({});
-  const [uploadedFile, setUploadedFile] = useState(null);
+  const [uploadedFile, setUploadedFile] = useState(null); // File object
+  const [uploadedFileName, setUploadedFileName] = useState(null);
+
+  useEffect(() => {
+    const source = bankData || profileData;
+    if (!source) return;
+    setForm({
+      holderName: source.accountHolderName || "",
+      bank: source.bankName || "",
+      accountNumber: source.accountNumber || "",
+      reAccountNumber: source.accountNumber || "",
+      ifsc: source.ifscCode || "",
+      city: source.branchAddress || "",
+      chequeNumber: source.accountNumber || "",
+    });
+    if (existingBankDoc) {
+      setUploadedFileName(existingBankDoc.split("/").pop() || "Existing document");
+    }
+  }, [bankData, profileData, existingBankDoc]);
 
   // HANDLE INPUT CHANGE
   const handleChange = (name, value) => {
@@ -30,10 +60,16 @@ export default function BankDetailsPage() {
   // FILE UPLOAD
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
-    if (file) setUploadedFile(file.name);
+    if (file) {
+      setUploadedFile(file);
+      setUploadedFileName(file.name);
+    }
   };
 
-  const removeFile = () => setUploadedFile(null);
+  const removeFile = () => {
+    setUploadedFile(null);
+    setUploadedFileName(null);
+  };
 
   // VALIDATION FUNCTION
   const validateForm = () => {
@@ -51,18 +87,46 @@ export default function BankDetailsPage() {
     if (!form.ifsc.trim()) newErrors.ifsc = "IFSC Code is required.";
     if (!form.city.trim()) newErrors.city = "City is required.";
 
-    if (!uploadedFile) newErrors.file = "Document upload is required.";
+    if (!uploadedFile && !hasExistingDoc) {
+      newErrors.file = "Document upload is required.";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   // SUBMIT FORM
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    console.log("Form Submitted Successfully:", form, uploadedFile);
-    router.push("/agent-profile");
+    try {
+      const fd = new FormData();
+      fd.append("accountHolderName", form.holderName);
+      fd.append("bankName", form.bank);
+      fd.append("accountNumber", form.accountNumber);
+      fd.append("ifscCode", form.ifsc);
+      fd.append("branchAddress", form.city);
+      if (uploadedFile) {
+        fd.append("bankDocument", uploadedFile);
+      }
+
+      const hasExistingBankRecord =
+        bankData?.bankName ||
+        bankData?.accountNumber ||
+        profileData?.bankName ||
+        profileData?.accountNumber;
+
+      if (hasExistingBankRecord) {
+        await updateBank(fd).unwrap();
+      } else {
+        await submitBank(fd).unwrap();
+      }
+
+      router.push("/agent-profile");
+    } catch (err) {
+      console.error("Bank details submission failed", err);
+      setErrors((prev) => ({ ...prev, submit: "Failed to submit bank details" }));
+    }
   };
 
   return (
@@ -169,6 +233,14 @@ export default function BankDetailsPage() {
           </p>
           <p className="text-[11px] text-gray-500 mt-1">(PDF max size 10MB)</p>
 
+          {existingBankDoc && (
+            <p className="text-xs text-blue-700 mt-2">
+              <a href={existingBankDoc} target="_blank" rel="noreferrer" className="underline">
+                View existing document
+              </a>
+            </p>
+          )}
+
           {/* Upload Row */}
           <div className="mt-3 flex items-center gap-2 border rounded-lg px-3 py-2 bg-white">
             <input
@@ -193,9 +265,9 @@ export default function BankDetailsPage() {
           {errors.file && <p className="text-red-500 text-xs mt-1">{errors.file}</p>}
 
           {/* Uploaded File Chip */}
-          {uploadedFile && (
+          {(uploadedFile || uploadedFileName) && (
             <div className="mt-3 inline-flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-lg">
-              <span className="text-sm text-gray-700">{uploadedFile}</span>
+              <span className="text-sm text-gray-700">{uploadedFileName}</span>
               <button
                 onClick={removeFile}
                 className="text-gray-500 hover:text-red-500 text-sm"
@@ -218,8 +290,9 @@ export default function BankDetailsPage() {
           <button
             className="bg-[#2E2E8F] text-white px-8 py-2 rounded-lg hover:bg-[#25257a]"
             onClick={handleSubmit}
+            disabled={isSubmitting || isUpdating}
           >
-            Submit
+            {isSubmitting || isUpdating ? "Submitting..." : "Submit"}
           </button>
         </div>
 

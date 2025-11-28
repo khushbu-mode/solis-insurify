@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { CustomFilePicker, CustomTextInput } from '@components/custom/CustomInputs';
-import { useUploadKycMutation, useSubmitKycMutation } from '../../redux/api/agentApi';
+import { useUploadKycMutation } from '../../redux/api/agentApi';
 import { useGetProfileAgentQuery } from '../../redux/api/profileApi';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -15,7 +15,6 @@ const KycUploadForm = () => {
   const router = useRouter();
 
   const [uploadKyc, { isLoading: isUploading }] = useUploadKycMutation();
-  const [submitKyc, { isLoading: isSubmitting }] = useSubmitKycMutation();
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -142,26 +141,10 @@ const KycUploadForm = () => {
 
     try {
       const uploadRes = await uploadKyc(form).unwrap();
-      toast.success('KYC documents uploaded successfully');
+      toast.success('KYC submitted successfully');
 
       const urls = uploadRes?.data?.documents || documentUrls;
       setDocumentUrls(urls);
-
-      // ✅ Final payload (without fullName)
-      const payload = {
-        panNumber,
-        aadhaarNumber: plainAadhaar,
-        kycStatus: 'PENDING',
-        documents: {
-          profilePhoto: urls.profilePhoto,
-          panCard: urls.panCard,
-          aadhaarCardFront: urls.aadhaarCardFront,
-          aadhaarCardBack: urls.aadhaarCardBack,
-        },
-      };
-
-      await submitKyc(payload).unwrap();
-      toast.success('KYC submitted successfully');
 
       setTimeout(() => router.push('/agent-profile'), 2000);
     } catch (err) {
@@ -277,10 +260,10 @@ const KycUploadForm = () => {
         </button>
         <button
           onClick={handleSubmit}
-          disabled={isUploading || isSubmitting}
+          disabled={isUploading}
           className="bg-indigo-600 text-white px-5 py-2 rounded-md text-sm hover:bg-indigo-700 transition disabled:opacity-50"
         >
-          {isUploading || isSubmitting ? 'Uploading...' : 'Save and Update'}
+          {isUploading ? 'Uploading...' : 'Save and Update'}
         </button>
       </div>
     </div>
