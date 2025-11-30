@@ -1,7 +1,9 @@
 import React from 'react';
 import { Card, CardContent } from '../ui/Card';
-import { BarChart2, ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
+import { BarChart2, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useGetProfileAgentQuery } from '../../redux/api/profileApi';
+import { useRouter } from 'next/navigation';
 import {
     BarChart,
     Bar,
@@ -12,18 +14,23 @@ import {
     ResponsiveContainer
 } from 'recharts';
 
-import { PieChart, Pie, Cell, Legend } from 'recharts';
+import { PieChart, Pie, Cell } from 'recharts';
+import { useState, useRef, useEffect } from "react";
 
 
-
-const StatCard = ({ label, value, highlight }) => (
-    <Card className="flex-1 text-center">
-        <CardContent className="p-4">
-            <p className={`text-2xl font-semibold text-black`}>{value}</p>
-            <p className={`text-sm mt-2  ${highlight ? 'text-red-600' : 'text-gray-900'}`}>{label}</p>
-        </CardContent>
-    </Card>
+// ⭐ UPDATED STAT CARD (Only this changed)
+const StatCard = ({ label, value, highlight, onClick }) => (
+    <div
+        className={`bg-white border border-gray-200 rounded-xl p-4 shadow-sm ${onClick ? 'cursor-pointer hover:shadow-md transition-shadow' : ''}`}
+        onClick={onClick}
+    >
+        <p className="text-2xl font-semibold text-gray-900">{value}</p>
+        <p className={`text-sm mt-1 ${highlight ? "text-red-600 font-medium" : "text-gray-600"}`}>
+            {label}
+        </p>
+    </div>
 );
+
 
 const ActivityCard = ({ name, type, info, tag }) => (
     <div className="border-b py-3">
@@ -38,6 +45,9 @@ const ActivityCard = ({ name, type, info, tag }) => (
         </div>
     </div>
 );
+
+
+
 
 const performanceData = [
     { month: 'Jan', premium: 12000 },
@@ -55,51 +65,167 @@ const performanceData = [
 ];
 
 const donutData = [
-  { name: 'Life Insurance', value: 50, color: '#3b82f6' },        // blue
-  { name: 'Motor Insurance', value: 40, color: '#f97316' },       // orange
-  { name: 'Health Insurance', value: 50, color: '#10b981' },      // green
-  { name: 'Non-Motor Insurance', value: 30, color: '#facc15' },   // yellow
-  { name: 'Personal Insurance', value: 35, color: '#059669' },    // teal
-  { name: 'Group Insurance', value: 20, color: '#a78bfa' },       // purple
+  { name: 'Life Insurance', value: 50, percent: 60, amount: '₹87', color: '#3b82f6' },
+  { name: 'Motor Insurance', value: 40, percent: 50, amount: '₹80', color: '#f97316' },
+  { name: 'Health Insurance', value: 50, percent: 60, amount: '₹87', color: '#10b981' },
+  { name: 'Non-Motor Insurance', value: 30, percent: 10, amount: '₹10', color: '#facc15' },
+  { name: 'Personal Accidental', value: 35, percent: 30, amount: '₹30', color: '#059669' },
+  { name: 'Group Insurance', value: 20, percent: 40, amount: '₹60', color: '#a78bfa' },
 ];
 
 
-
 const Dashboard = () => {
+    const router = useRouter();
+    const { data: profile } = useGetProfileAgentQuery();
 
-    const { data: profile, isLoading, error } = useGetProfileAgentQuery();
+    // Calendar States
+    const [showCal, setShowCal] = useState(false);
+    const [selectedDate, setSelectedDate] = useState(null);
+    const [activeTab, setActiveTab] = useState("Recent");
+    const [open, setOpen] = useState(false);
+    const [selected, setSelected] = useState("Feb");
 
-    console.log("data check", profile)
+    // Refs for click-outside detection
+    const calendarRef = useRef(null);
+    const monthDropdownRef = useRef(null);
+
+    // Click-outside handler for calendar
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (calendarRef.current && !calendarRef.current.contains(event.target)) {
+                setShowCal(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // Click-outside handler for month dropdown
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (monthDropdownRef.current && !monthDropdownRef.current.contains(event.target)) {
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const months = [
+      "January","February","March","April","May","June",
+      "July","August","September","October","November","December"
+    ];
+
+    const current = selectedDate || new Date();
+    const year = current.getFullYear();
+    const month = current.getMonth();
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startDay = new Date(year, month, 1).getDay();
+
 
     return (
-        <div className="p-4 space-y-3 min-h-screen mt-10">
+        <div className="p-4 space-y-3 min-h-screen mt-15">
 
             <div className='flex justify-between'>
-                <div>
-                    <h2 className="text-lg font-semibold mb-2 text-gray-700">Current Month Overview</h2>
+                <div className='flex items-center gap-3'>
+                    <h2 className="text-lg font-semibold text-gray-700">Current Month Overview</h2>
 
+                    <span className="px-4 py-1 rounded-full text-xs font-medium bg-[#E8EAFF] text-[#4F46E5]">
+                        Premium = In INR
+                    </span>
                 </div>
+
+                {/* Date Picker */}
                 <div className="flex items-center justify-end text-gray-700">
-                    <input type="date" className="px-2 py-1 bg-white rounded text-sm" />
+                    <div className="relative" ref={calendarRef}>
+                        <div
+                            className="px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm bg-white cursor-pointer flex items-center"
+                            onClick={() => setShowCal(true)}
+                        >
+                            {selectedDate
+                                ? `${months[selectedDate.getMonth()]} ${String(selectedDate.getDate()).padStart(2, "0")} ${selectedDate.getFullYear()}`
+                                : "Choose date"}
+
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-5 w-5 absolute right-3 text-gray-500"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="1.5"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"
+                                />
+                            </svg>
+                        </div>
+
+                        {showCal && (
+                            <div className="absolute z-50 w-72 bg-white rounded-2xl shadow-xl p-4 top-14 border border-gray-200 right-0 translate-x-[-10px]">
+
+                                <div className="flex justify-between items-center mb-4">
+                                    <ChevronLeft
+                                        className="cursor-pointer"
+                                        onClick={() => setSelectedDate(new Date(year, month - 1, 1))}
+                                    />
+                                    <span className="font-semibold text-gray-700">
+                                        {months[month]} {year}
+                                    </span>
+                                    <ChevronRight
+                                        className="cursor-pointer"
+                                        onClick={() => setSelectedDate(new Date(year, month + 1, 1))}
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-7 text-center text-sm gap-y-2">
+                                    {Array(startDay).fill(null).map((_, i) => (
+                                        <div key={i}></div>
+                                    ))}
+
+                                    {Array.from({ length: daysInMonth }, (_, d) => d + 1).map((d) => (
+                                        <div
+                                            key={d}
+                                            className={`py-2 cursor-pointer rounded-full ${
+                                                selectedDate && selectedDate.getDate() === d
+                                                    ? "bg-blue-600 text-white"
+                                                    : "hover:bg-gray-100 text-gray-700"
+                                            }`}
+                                            onClick={() => setSelectedDate(new Date(year, month, d))}
+                                        >
+                                            {d}
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="flex justify-end gap-6 mt-4 text-sm">
+                                    <button className="text-blue-600" onClick={() => setShowCal(false)}>Cancel</button>
+                                    <button className="text-blue-600 font-semibold" onClick={() => setShowCal(false)}>Ok</button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
-
             {/* Current Month Overview */}
-            <div className=''>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                    <StatCard label="Total NOP" value="10" />
-                    <StatCard label="Total Issued NOP" value="7" />
+            <div>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-5">
+                    <StatCard label="Total NOP" value="10" onClick={() => router.push('/home/total-nop')} />
+                    <StatCard label="Total Issued NOP" value="7" onClick={() => router.push('/home/total-issued-nop')} />
                     <StatCard label="Total Pending NOP" value="2" />
                     <StatCard label="Cancelled" value="1" highlight />
-                    <StatCard label="Issued Premium" value="2,00,000" highlight />
-
+                    <StatCard label="Issued Premium" value="2,00,000" />
                 </div>
             </div>
 
             {/* Business Overview */}
             <div>
-                <h2 className="text-lg font-semibold mb-2 text-gray-700">Business Overview</h2>
+                <h2 className="text-lg font-semibold mb-2 text-gray-700 mt-3">Business Overview</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
                     <StatCard label="Total NOP - Till Date" value="102" />
                     <StatCard label="Total Issued NOP" value="99" />
@@ -109,95 +235,384 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            {/* Performance and Activity */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {/* Performance */}
-                <div className="lg:col-span-2 bg-white rounded-xl p-4 shadow-sm">
-                    <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-lg font-semibold text-gray-700">Overall Performance</h2>
-                        <select className="border px-2 py-1 text-sm rounded text-gray-700">
-                            <option>Month</option>
-                            <option>Quarter</option>
-                        </select>
-                    </div>
-
-                    <div className="flex justify-between items-end mb-2">
-                        <div>
-                            <p className="text-2xl font-bold text-gray-700">1288</p>
-                            <p className="text-sm text-gray-500">No. of Policies</p>
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-700">50 k</p>
-                            <p className="text-sm text-gray-500">Total Premium</p>
-                        </div>
-                        <div className="text-green-500 text-sm">↑ 2.1% vs last month</div>
-                    </div>
-
-                    <div className="h-64">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={performanceData} margin={{ top: 10, right: 30, left: 0, bottom: 5 }}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="month" />
-                                <YAxis />
-                                <Tooltip />
-                                <Bar dataKey="premium" fill="#0F172A" radius={[4, 4, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
+           {/* Performance and Activity */}
+{/* ================= GRID : 60% Performance + 40% Activity ================= */}
+<div className="grid grid-cols-1 lg:grid-cols-10 gap-6 mt-10">
 
 
-                {/* Activity */}
-                <div className="bg-white rounded-xl p-4 shadow-sm">
-                    <div className="flex gap-6 border-b pb-2 mb-2">
-                        <div className="text-orange-500 border-b-2 border-orange-500 pb-1">Recent</div>
-                        <div className="text-gray-400">Leads</div>
-                        <div className="text-gray-400">Claims</div>
-                    </div>
-                    <ActivityCard name="Rajat Singh" type="Car Insurance" info="Premium Due in 26 days" tag="Motor" />
-                    <ActivityCard name="Rahul" type="Health" info="Age 45" tag="Health" />
-                    <ActivityCard name="Vishal" type="Life" info="Age 32" tag="Life" />
-                </div>
-            </div>
-             <div className="bg-white rounded-xl p-6 shadow-sm mt-6">
-      <h2 className="text-lg font-semibold text-gray-700 mb-4">Premium by Product Type</h2>
-      <div className="flex flex-col md:flex-row items-center justify-between">
-        {/* Donut Chart */}
-        <div className="w-full md:w-1/2 h-60">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={donutData}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={80}
-                paddingAngle={4}
-                dataKey="value"
-              >
-                {donutData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
+  {/* ================= LEFT 60% : OVERALL PERFORMANCE ================= */}
+  <div className="lg:col-span-6 flex flex-col">
+
+    <h2 className="text-lg font-semibold text-gray-700 mb-2">
+      Overall Performance
+    </h2>
+
+    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 h-full">
+
+      {/* ===== KPI Row + Dropdown ===== */}
+      <div className="flex justify-between items-start mb-6">
+
+        {/* KPIs */}
+        <div className="flex items-start gap-10">
+          {/* KPI 1 */}
+          <div>
+            <p className="text-3xl font-bold text-gray-900">1288</p>
+            <p className="text-sm text-gray-500">No. of Policies</p>
+            <p className="text-sm text-green-600 mt-2">
+              ↑ <span className="font-medium">2.1%</span> vs last month
+            </p>
+          </div>
+
+          {/* Divider */}
+          <div className="h-12 w-px bg-gray-300"></div>
+
+          {/* KPI 2 */}
+          <div>
+            <p className="text-3xl font-bold text-gray-900">50 k</p>
+            <p className="text-sm text-gray-500">Total Premium</p>
+          </div>
         </div>
 
-        {/* Legend */}
-        <div className="w-full md:w-1/2 grid grid-cols-1 sm:grid-cols-2 gap-2 mt-6 md:mt-0 md:pl-6 text-sm">
-          {donutData.map((item, index) => (
-            <div key={index} className="flex items-center space-x-2">
-              <span
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: item.color }}
-              />
-              <span className="text-gray-700">{item.name}</span>
-              <span className="ml-auto text-gray-700 font-medium">{item.value}</span>
+        {/* Dropdown */}
+        <div className="relative" ref={monthDropdownRef}>
+          <button
+            onClick={() => setOpen(!open)}
+            className="border border-gray-300 px-3 py-1.5 text-sm rounded-lg
+            text-gray-700 bg-white shadow-sm min-w-[80px] flex justify-between items-center"
+          >
+            {selected}
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-2 text-gray-600" fill="none"
+              viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+                d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          {open && (
+            <div className="absolute right-0 mt-2 w-40 bg-white border border-gray-200
+              rounded-xl shadow-md z-50 overflow-y-auto max-h-60">
+              {["All Months", ...months].map((m, i) => (
+                <div key={i}
+                  className="px-4 py-2 text-sm text-gray-700 cursor-pointer hover:bg-gray-100"
+                  onClick={() => {
+                    setSelected(m.slice(0, 3));
+                    setOpen(false);
+                  }}
+                >
+                  {m.slice(0, 3)}
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
+
       </div>
+
+      {/* ===== BAR CHART ===== */}
+      <div className="h-64">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={performanceData} barSize={20}
+            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="4 4" stroke="#E5E7EB" />
+            <XAxis dataKey="month" axisLine={false} tickLine={false}
+              tick={{ fontSize: 12, fill: "#6B7280" }} />
+            <YAxis axisLine={false} tickLine={false}
+              tick={{ fontSize: 12, fill: "#6B7280" }}
+              tickFormatter={(v) => {
+                if (v >= 100000) return v / 100000 + " L";
+                if (v >= 1000) return v / 1000 + " k";
+                return v;
+              }}
+            />
+            <Tooltip cursor={{ fill: "#F2F4F7" }}
+              formatter={(val) => `${val.toLocaleString()} INR`}
+            />
+            <Bar dataKey="premium" fill="#003B73" radius={[6, 6, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
     </div>
+  </div>
+
+
+  {/* ================= RIGHT 40% : ACTIVITY ================= */}
+  <div className="lg:col-span-4">
+    <h2 className="text-lg font-semibold text-gray-700 mb-2">Activity</h2>
+
+    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 h-[410px] flex flex-col">
+
+      {/* ========== TABS (Equal Width) ========== */}
+      <div className="flex w-full border-b mb-4 text-sm font-medium">
+
+        {/* Recent */}
+        <button
+          className={`w-1/3 flex flex-col items-center gap-1 pb-2 ${
+            activeTab === "Recent"
+              ? "text-orange-500 border-b-2 border-orange-500"
+              : "text-gray-500"
+          }`}
+          onClick={() => setActiveTab("Recent")}
+        >
+          <Image src="/icons/recentIcon.svg" width={20} height={20} alt="Recent" />
+          <span>Recent</span>
+        </button>
+
+        {/* Leads */}
+        <button
+          className={`w-1/3 flex flex-col items-center gap-1 pb-2 ${
+            activeTab === "Leads"
+              ? "text-orange-500 border-b-2 border-orange-500"
+              : "text-gray-500"
+          }`}
+          onClick={() => setActiveTab("Leads")}
+        >
+          <Image src="/icons/leadIcon.svg" width={22} height={22} alt="Leads" />
+          <span>Leads</span>
+        </button>
+
+        {/* Claims */}
+        <button
+          className={`w-1/3 flex flex-col items-center gap-1 pb-2 ${
+            activeTab === "Claims"
+              ? "text-orange-500 border-b-2 border-orange-500"
+              : "text-gray-500"
+          }`}
+          onClick={() => setActiveTab("Claims")}
+        >
+          <Image src="/icons/clamIcon.svg" width={22} height={22} alt="Claims" />
+          <span>Claims</span>
+        </button>
+
+      </div>
+
+      {/* Scrollable Content Area */}
+      <div className="flex-1 overflow-y-auto">
+
+      {/* ==================== RECENT TAB ==================== */}
+      {activeTab === "Recent" && (
+        <>
+          <div className="bg-[#F5F7FB] rounded-xl p-4 mb-4">
+            <p className="text-base font-semibold text-gray-900">New Policy Quoted</p>
+            <div className="flex items-center text-gray-500 text-xs mt-1">
+              <Image src="/icons/file.svg" width={14} height={14} alt="file" />
+              <span className="ml-1">Car Insurance</span>
+            </div>
+            <p className="text-sm text-gray-700 mt-2">
+              You generated a car insurance quote for  
+              <span className="font-semibold text-gray-900"> “Ramesh Kumar”</span>
+            </p>
+          </div>
+
+          <div className="bg-[#F5F7FB] rounded-xl p-4">
+            <p className="text-base font-semibold text-gray-900">Follow-Up Reminder</p>
+            <div className="flex items-center text-gray-500 text-xs mt-1">
+              <Image src="/icons/file.svg" width={14} height={14} alt="file" />
+              <span className="ml-1">Health</span>
+            </div>
+            <p className="text-sm text-gray-700 mt-2">
+              Call scheduled with Anita Sharma — 
+              <span className="font-semibold text-gray-900"> 4:30 PM today.</span>
+            </p>
+          </div>
+        </>
+      )}
+
+
+      {/* ==================== LEADS TAB ==================== */}
+      {activeTab === "Leads" && (
+        <>
+          {/* Lead 1 */}
+          <div className="bg-gray-50 rounded-lg p-4 mb-3">
+            <div className="flex justify-between items-start mb-3">
+              <p className="font-semibold text-gray-900 text-base">Rajat Singh</p>
+              <span className="bg-white border border-gray-300 text-gray-700 text-xs px-3 py-1 rounded font-medium">
+                Motor
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-gray-600 text-xs mb-3">
+              <div className="flex items-center gap-1">
+                <Image src="/icons/file.svg" width={14} height={14} alt="file" />
+                <span>Car Insurance</span>
+              </div>
+
+              <div className="flex items-center gap-1 whitespace-nowrap">
+                <Image src="/icons/time.svg" width={14} height={14} alt="time" />
+                <span>Premium Due in 26 days</span>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <p className="text-sm text-gray-700">Proposal in Progress</p>
+              <span className="text-orange-500 text-lg">→</span>
+            </div>
+          </div>
+
+          {/* Lead 2 */}
+          <div className="bg-gray-50 rounded-lg p-4 mb-3">
+            <div className="flex justify-between items-start mb-3">
+              <p className="font-semibold text-gray-900 text-base">Rahul</p>
+              <span className="bg-white border border-gray-300 text-gray-700 text-xs px-3 py-1 rounded font-medium">
+                Health
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-gray-600 text-xs mb-3">
+              <div className="flex items-center gap-1">
+                <Image src="/icons/file.svg" width={14} height={14} alt="file" />
+                <span>Health</span>
+              </div>
+
+              <div className="flex items-center gap-1 whitespace-nowrap">
+                <Image src="/icons/time.svg" width={14} height={14} alt="user" />
+                <span>Age 45</span>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <p className="text-sm text-gray-700">Proposal in Progress</p>
+              <span className="text-orange-500 text-lg">→</span>
+            </div>
+          </div>
+
+          {/* Lead 3 */}
+          <div className="bg-gray-50 rounded-lg p-4">
+            <div className="flex justify-between items-start mb-3">
+              <p className="font-semibold text-gray-900 text-base">Vishal</p>
+              <span className="bg-white border border-gray-300 text-gray-700 text-xs px-3 py-1 rounded font-medium">
+                Life
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-gray-600 text-xs mb-3">
+              <div className="flex items-center gap-1">
+                <Image src="/icons/file.svg" width={14} height={14} alt="file" />
+                <span>Term Plan</span>
+              </div>
+
+              <div className="flex items-center gap-1 whitespace-nowrap">
+                <Image src="/icons/time.svg" width={14} height={14} alt="user" />
+                <span>Age 45</span>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <p className="text-sm text-gray-700">Proposal in Progress</p>
+              <span className="text-orange-500 text-lg">→</span>
+            </div>
+          </div>
+        </>
+      )}
+
+
+      {/* ==================== CLAIMS TAB ==================== */}
+      {activeTab === "Claims" && (
+        <>
+          <div className="bg-[#F5F7FB] rounded-xl p-4 mb-4">
+            <p className="font-semibold text-gray-900">Rejected Claims</p>
+
+            <div className="flex items-center text-gray-600 text-xs mt-1">
+              <Image src="/icons/file.svg" width={14} height={14} alt="file" />
+              <span>Car Insurance</span>
+            </div>
+
+            <p className="text-xs text-gray-700 mt-2">
+              Claim <span className="font-semibold">#CLM2105</span> rejected due to missing documents.
+            </p>
+          </div>
+
+          <div className="bg-[#F5F7FB] rounded-xl p-4">
+            <p className="font-semibold text-gray-900">New Claim Filed</p>
+
+            <div className="flex items-center text-gray-600 text-xs mt-1">
+              <Image src="/icons/file.svg" width={14} height={14} alt="file" />
+              <span>Health</span>
+            </div>
+
+            <p className="text-xs text-gray-700 mt-2">
+              New health claim submitted for <span className="font-semibold">Sanjay Kumar</span>.
+            </p>
+          </div>
+        </>
+      )}
+
+      </div> {/* End Scrollable Content Area */}
+
+    </div>
+  </div>
+
+
+</div>
+
+
+
+{/* Premium by Product Type */}
+<div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mt-6">
+
+  <h2 className="text-lg font-semibold text-gray-900 mb-6">
+    Premium by Product Type
+  </h2>
+
+  <div className="flex items-start gap-16">
+
+    {/* Donut Chart */}
+    <div className="flex-shrink-0">
+      <ResponsiveContainer width={200} height={200}>
+        <PieChart>
+          <Pie
+            data={donutData}
+            cx="50%"
+            cy="50%"
+            innerRadius={55}
+            outerRadius={85}
+            paddingAngle={2}
+            dataKey="value"
+          >
+            {donutData.map((entry, index) => (
+              <Cell key={index} fill={entry.color} />
+            ))}
+          </Pie>
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+
+    {/* Legends (2-column layout) */}
+   <div className="flex-1 grid grid-cols-2 gap-y-7 gap-x-32 pt-2">
+  {donutData.map((item, index) => (
+    <div key={index} className="flex items-center justify-between max-w-[250px]">
+
+      {/* LEFT — Square Color Icon + Text */}
+      <div className="flex items-center gap-2.5">
+
+        {/* SQUARE color indicator */}
+       <span className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: item.color }} />
+
+        <div>
+          <p className="text-sm text-gray-900 font-medium leading-tight">
+            {item.name}
+          </p>
+
+          <p className="text-xs text-gray-500 leading-tight mt-1">
+            {item.percent}% ({item.amount} L)
+          </p>
+        </div>
+
+      </div>
+
+      {/* RIGHT — Value */}
+      <span className="text-base text-gray-900 font-semibold ml-4">
+        {item.value}
+      </span>
+
+    </div>
+  ))}
+</div>
+
+  </div>
+</div>
+
+
         </div>
     );
 };
