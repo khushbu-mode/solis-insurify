@@ -566,7 +566,10 @@ export default function IssuedPremium() {
                   <td className="py-3 px-4 text-gray-700">{item.date}</td>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
-                      <button className="text-gray-600 hover:text-gray-900">
+                      <button
+                        className="text-gray-600 hover:text-gray-900"
+                        onClick={() => router.push('/home/policy-overview')}
+                      >
                         <FiEye size={18} />
                       </button>
                       <button className="text-gray-600 hover:text-gray-900">

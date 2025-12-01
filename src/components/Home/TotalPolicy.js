@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { BsDownload } from "react-icons/bs";
-import { FiSearch, FiFilter } from "react-icons/fi";
+import { FiSearch, FiFilter, FiEye } from "react-icons/fi";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
@@ -373,7 +373,14 @@ export default function TotalPolicy() {
                   <td className="py-3 px-4 text-sm text-gray-700">{item.date}</td>
 
                   <td className="py-3 px-4">
-                    <BsDownload size={18} className="cursor-pointer text-gray-600 hover:text-gray-900" />
+                    <div className="flex items-center gap-3">
+                      <FiEye
+                        size={18}
+                        className="cursor-pointer text-gray-600 hover:text-gray-900"
+                        onClick={() => router.push('/home/policy-overview')}
+                      />
+                      <BsDownload size={18} className="cursor-pointer text-gray-600 hover:text-gray-900" />
+                    </div>
                   </td>
                 </tr>
               ))}

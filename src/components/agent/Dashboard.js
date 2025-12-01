@@ -227,7 +227,7 @@ const Dashboard = () => {
             <div>
                 <h2 className="text-lg font-semibold mb-2 text-gray-700 mt-3">Business Overview</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                    <StatCard label="Total Policy -  Till Date" value="102" />
+                    <StatCard label="Total Policy -  Till Date" value="102" onClick={() => router.push('/home/business-total-policy')} />
                     <StatCard label="Total Issued Policy" value="99" />
                     <StatCard label="Total Premium" value="3,00,000" />
                     <StatCard label="Total Issued Premium" value="2,60,000" />
@@ -236,11 +236,9 @@ const Dashboard = () => {
             </div>
 
            {/* Performance and Activity */}
-{/* ================= GRID : 60% Performance + 40% Activity ================= */}
 <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 mt-10">
 
 
-  {/* ================= LEFT 60% : OVERALL PERFORMANCE ================= */}
   <div className="lg:col-span-6 flex flex-col">
 
     <h2 className="text-lg font-semibold text-gray-700 mb-2">
@@ -547,67 +545,156 @@ const Dashboard = () => {
 
 
 
-{/* Premium by Product Type */}
-<div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mt-6">
+{/* Premium by Product Type and Quick Actions */}
+<div className="mt-10">
+  <div className="flex justify-between items-start gap-10">
 
-  <h2 className="text-lg font-semibold text-gray-900 mb-6">
-    Premium by Product Type
-  </h2>
+    {/* Left: Premium by Product Type (60%) */}
+    <div className="flex-1">
+      <h2 className="text-lg font-semibold text-gray-900 mb-3">
+        Premium by Product Type
+      </h2>
 
-  <div className="flex items-start gap-16">
+      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 h-[380px] w-[620px]">
+        <div className="flex items-start gap-8">
+          {/* Donut Chart */}
+          <div className="flex-shrink-0">
+            <ResponsiveContainer width={180} height={180}>
+              <PieChart>
+                <Pie
+                  data={donutData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={50}
+                  outerRadius={80}
+                  paddingAngle={2}
+                  dataKey="value"
+                >
+                  {donutData.map((entry, index) => (
+                    <Cell key={index} fill={entry.color} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
 
-    {/* Donut Chart */}
-    <div className="flex-shrink-0">
-      <ResponsiveContainer width={200} height={200}>
-        <PieChart>
-          <Pie
-            data={donutData}
-            cx="50%"
-            cy="50%"
-            innerRadius={55}
-            outerRadius={85}
-            paddingAngle={2}
-            dataKey="value"
-          >
-            {donutData.map((entry, index) => (
-              <Cell key={index} fill={entry.color} />
+          {/* Legends (vertical list) */}
+          <div className="flex-1 flex flex-col gap-4">
+            {donutData.map((item, index) => (
+              <div key={index} className="flex items-center justify-between">
+                {/* Left: Circle + Text */}
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="w-3 h-3 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <div>
+                    <p className="text-sm text-gray-900 font-medium leading-tight">
+                      {item.name}
+                    </p>
+                    <p className="text-xs text-gray-500 leading-tight">
+                      {item.percent}% ({item.amount})
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right: Value */}
+                <span className="text-base text-gray-900 font-semibold">
+                  {item.value}
+                </span>
+              </div>
             ))}
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
-    </div>
-
-    {/* Legends (2-column layout) */}
-   <div className="flex-1 grid grid-cols-2 gap-y-7 gap-x-32 pt-2">
-  {donutData.map((item, index) => (
-    <div key={index} className="flex items-center justify-between max-w-[250px]">
-
-      {/* LEFT — Square Color Icon + Text */}
-      <div className="flex items-center gap-2.5">
-
-        {/* SQUARE color indicator */}
-       <span className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: item.color }} />
-
-        <div>
-          <p className="text-sm text-gray-900 font-medium leading-tight">
-            {item.name}
-          </p>
-
-          <p className="text-xs text-gray-500 leading-tight mt-1">
-            {item.percent}% ({item.amount} L)
-          </p>
+          </div>
         </div>
-
       </div>
-
-      {/* RIGHT — Value */}
-      <span className="text-base text-gray-900 font-semibold ml-4">
-        {item.value}
-      </span>
-
     </div>
-  ))}
-</div>
+
+    {/* Right: Quick Actions (40% - fixed 380px) */}
+    <div className="w-[380px] flex-shrink-0">
+      <h2 className="text-lg font-semibold text-gray-900 mb-3 ">
+        Quick Actions
+      </h2>
+
+      <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 h-[380px] w-[400px]">
+        <div className="flex flex-col gap-2.5 h-full justify-between">
+          {/* Upcoming Premium Due */}
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:shadow-md transition">
+            <div>
+              <p className="text-sm font-medium text-gray-900">Upcoming Premium Due</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">20</p>
+            </div>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="text-gray-600"
+            >
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+
+          {/* Overdue Payments */}
+          <div className="bg-pink-50 border border-pink-200 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:shadow-md transition">
+            <div>
+              <p className="text-sm font-medium text-gray-900">Overdue Payments</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">50</p>
+            </div>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="text-gray-600"
+            >
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+
+          {/* Renewal Reminders */}
+          <div className="bg-purple-50 border border-purple-200 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:shadow-md transition">
+            <div>
+              <p className="text-sm font-medium text-gray-900">Renewal Reminders</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">80</p>
+            </div>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="text-gray-600"
+            >
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+
+          {/* Follow-up Tasks */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:shadow-md transition">
+            <div>
+              <p className="text-sm font-medium text-gray-900">Follow-up Tasks</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">10</p>
+            </div>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="text-gray-600"
+            >
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
 
   </div>
 </div>
