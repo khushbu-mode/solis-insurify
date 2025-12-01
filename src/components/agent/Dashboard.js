@@ -215,11 +215,11 @@ const Dashboard = () => {
             {/* Current Month Overview */}
             <div>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-5">
-                    <StatCard label="Total NOP" value="10" onClick={() => router.push('/home/total-nop')} />
-                    <StatCard label="Total Issued NOP" value="7" onClick={() => router.push('/home/total-issued-nop')} />
-                    <StatCard label="Total Pending NOP" value="2" />
-                    <StatCard label="Cancelled" value="1" highlight />
-                    <StatCard label="Issued Premium" value="2,00,000" />
+                    <StatCard label="Total Policy" value="10" onClick={() => router.push('/home/total-policy')} />
+                    <StatCard label="Total Issued Policy" value="7" onClick={() => router.push('/home/total-issued-policy')} />
+                    <StatCard label="Total Pending Policy" value="2" onClick={() => router.push('/home/total-panding-policy')} />
+                    <StatCard label="Cancelled" value="1" highlight onClick={() => router.push('/home/cancelled')} />
+                    <StatCard label="Issued Premium" value="2,00,000" onClick={() => router.push('/home/Issued-premium')} />
                 </div>
             </div>
 
@@ -227,8 +227,8 @@ const Dashboard = () => {
             <div>
                 <h2 className="text-lg font-semibold mb-2 text-gray-700 mt-3">Business Overview</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                    <StatCard label="Total NOP - Till Date" value="102" />
-                    <StatCard label="Total Issued NOP" value="99" />
+                    <StatCard label="Total Policy -  Till Date" value="102" />
+                    <StatCard label="Total Issued Policy" value="99" />
                     <StatCard label="Total Premium" value="3,00,000" />
                     <StatCard label="Total Issued Premium" value="2,60,000" />
                     <StatCard label="Total Cancel Premium" value="40,000" highlight />
