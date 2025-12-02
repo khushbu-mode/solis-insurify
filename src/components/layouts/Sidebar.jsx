@@ -70,26 +70,26 @@ export default function Sidebar() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-white shadow-sm z-30 transform transition-transform duration-300 ease-in-out
+        className={`fixed top-16 left-0 h-[calc(100vh-4rem)] w-64 bg-white shadow-sm z-20 transform transition-transform duration-300 ease-in-out
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
         aria-hidden={!isDesktop && !sidebarOpen}
       >
         <nav className="py-4">
           <ul>
             {/* Logo + Close Button */}
-            <li className="flex items-center justify-between px-4">
-              <a href="/agent-profile" className="flex items-center font-bold text-purple-700">
+            {/* <li className="flex items-center justify-between px-4"> */}
+              {/* <a href="/agent-profile" className="flex items-center font-bold text-purple-700">
                 <img src="/logo/Insurify_logo.png" alt="Insurify" height={30} />
-              </a>
+              </a> */}
 
-              <button
+              {/* <button
                 className="lg:hidden p-2 text-gray-600 hover:text-gray-900"
                 onClick={handleSidebarToggle}
                 aria-label="Close sidebar"
               >
                 <FontAwesomeIcon icon={faTimes} size="lg" />
               </button>
-            </li>
+            </li> */}
 
             {/* Sidebar Menu Items */}
             {finalMenuItems.map(({ icon, label, children, disabled }) => (
@@ -143,7 +143,7 @@ export default function Sidebar() {
       {/* Drawer Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-20 lg:hidden"
+          className="fixed inset-0 bg-black/40 z-10 lg:hidden"
           onClick={handleSidebarToggle}
           aria-hidden="true"
         />

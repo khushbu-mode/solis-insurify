@@ -15,7 +15,7 @@ const MainLayout = ({ children, sellFunc }) => {
         <Sidebar />
 
         {/* Main Content */}
-        <main className="flex-1 lg:ml-64 lg:p-6 p-2 bg-primary-grey overflow-y-auto">
+        <main className="flex-1 lg:ml-64 lg:p-6 p-2 pt-20 bg-primary-grey overflow-y-auto">
           {children}
         </main>
       </div>

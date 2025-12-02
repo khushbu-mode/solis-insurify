@@ -53,10 +53,15 @@ const Header = ({ sellFunc }) => {
   ];
 
   return (
-    <header className="bg-white shadow-sm fixed top-0 left-0 right-0 z-30 lg:left-64">
+    <header className="bg-white shadow-sm fixed top-0 left-0 right-0 z-30 border border-[#F5F5F5]">
       <div className="flex justify-between items-center px-6 py-3">
+        {/* Logo */}
+        <div className="mr-6">
+          <img src="/logo/Insurify_logo.png" alt="Solis Insurify" className="h-8" />
+        </div>
+
         {/* Search Bar */}
-        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white w-full max-w-sm">
+        {/* <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white w-full max-w-sm">
           <div className="flex items-center px-3 text-gray-400">
             <FiSearch size={18} />
           </div>
@@ -65,7 +70,7 @@ const Header = ({ sellFunc }) => {
             placeholder="Search for anything"
             className="flex-1 px-2 py-2.5 text-sm outline-none text-gray-700 placeholder-gray-400"
           />
-        </div>
+        </div> */}
 
         {/* Right Side - Sell Button, Notification, Profile */}
         <div className="flex items-center gap-4">

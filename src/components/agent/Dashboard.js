@@ -391,26 +391,26 @@ const Dashboard = () => {
       {activeTab === "Recent" && (
         <>
           <div className="bg-[#F5F7FB] rounded-xl p-4 mb-4">
-            <p className="text-base font-semibold text-gray-900">New Policy Quoted</p>
+            <p className="text-base font-bold text-[16px] text-gray-900">New Policy Quoted</p>
             <div className="flex items-center text-gray-500 text-xs mt-1">
               <Image src="/icons/file.svg" width={14} height={14} alt="file" />
               <span className="ml-1">Car Insurance</span>
             </div>
-            <p className="text-sm text-gray-700 mt-2">
+            <p className="text-[12px] text-gray-700 mt-2">
               You generated a car insurance quote for  
-              <span className="font-semibold text-gray-900"> “Ramesh Kumar”</span>
+              <span className="font-normal text-gray-900 text-[12px]"> “Ramesh Kumar”</span>
             </p>
           </div>
 
           <div className="bg-[#F5F7FB] rounded-xl p-4">
-            <p className="text-base font-semibold text-gray-900">Follow-Up Reminder</p>
+            <p className="text-base font-bold text-[16px] text-gray-900">Follow-Up Reminder</p>
             <div className="flex items-center text-gray-500 text-xs mt-1">
               <Image src="/icons/file.svg" width={14} height={14} alt="file" />
               <span className="ml-1">Health</span>
             </div>
-            <p className="text-sm text-gray-700 mt-2">
+            <p className="text-[12px] text-gray-700 mt-2">
               Call scheduled with Anita Sharma — 
-              <span className="font-semibold text-gray-900"> 4:30 PM today.</span>
+              <span className="font-normal text-[12px] text-gray-900"> 4:30 PM today.</span>
             </p>
           </div>
         </>
