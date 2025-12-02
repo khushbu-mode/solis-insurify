@@ -9,6 +9,8 @@ import { useGetProfileAgentQuery, profileApi } from '../../redux/api/profileApi'
 import { agentApi } from '../../redux/api/agentApi';
 import Cookies from "js-cookie";
 import { useDispatch } from "react-redux";
+import Image from 'next/image';
+import addCircle from '../../../public/icons/addCircle.png'
 
 const Header = ({ sellFunc }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -46,7 +48,7 @@ const Header = ({ sellFunc }) => {
   const dropdownItems = [
     { label: 'My Manager', onClick: () => router.push('/agent-profile') },
     { label: 'POSP Certification', onClick: () => router.push('/posp-certification') },
-    { label: 'KYC', onClick: () => router.push('/kyc') },
+    { label: 'KYC Profile', onClick: () => router.push('/kyc') },
     { label: 'Log out', onClick: handleLogout },
   ];
 
@@ -69,7 +71,14 @@ const Header = ({ sellFunc }) => {
         <div className="flex items-center gap-4">
           {/* Sell Button */}
           <button className="flex items-center gap-2 bg-[#FF6B35] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#e55a2b] transition whitespace-nowrap">
-            <span className="text-lg">⊕</span>
+            <span className="text-lg">
+              <Image
+                src={addCircle}
+                alt="Sign up illustration"
+                className="w-[15px] h-[15px] object-contain"
+
+              />
+            </span>
             Sell
           </button>
 

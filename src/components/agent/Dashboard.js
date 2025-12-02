@@ -228,10 +228,10 @@ const Dashboard = () => {
                 <h2 className="text-lg font-semibold mb-2 text-gray-700 mt-3">Business Overview</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
                     <StatCard label="Total Policy -  Till Date" value="102" onClick={() => router.push('/home/business-total-policy')} />
-                    <StatCard label="Total Issued Policy" value="99" />
-                    <StatCard label="Total Premium" value="3,00,000" />
-                    <StatCard label="Total Issued Premium" value="2,60,000" />
-                    <StatCard label="Total Cancel Premium" value="40,000" highlight />
+                    <StatCard label="Total Issued Policy" value="99"  onClick={() => router.push('/home/business-issued-policy')} />
+                    <StatCard label="Total Premium" value="3,00,000"  onClick={() => router.push('/home/business-premium')}/>
+                    <StatCard label="Total Issued Premium" value="2,60,000" onClick={() => router.push('/home/business-issued-premium')}/>
+                    <StatCard label="Total Cancel Premium" value="40,000" highlight onClick={() => router.push('/home/business-cancel-premium')}/>
                 </div>
             </div>
 

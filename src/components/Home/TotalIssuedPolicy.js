@@ -363,7 +363,7 @@ export default function TotalIssuedPolicy() {
                       <span className="text-gray-900">{item.name}</span>
                     </div>
                   </td>
-                  <td className="py-3 px-4 text-gray-700">{item.policy}</td>
+                  <td className="py-3 px-4 text-gray-700 text-[13px]">{item.policy}</td>
                   <td className="py-3 px-4 text-gray-700">{item.type}</td>
                   <td className="py-3 px-4 text-gray-700">{item.company}</td>
                   <td className="py-3 px-4">
