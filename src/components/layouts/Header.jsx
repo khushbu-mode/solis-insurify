@@ -43,7 +43,9 @@ const Header = ({ sellFunc }) => {
   };
 
   const dropdownItems = [
-    { label: 'Go to my profile', onClick: () => router.push('/agent-profile') },
+    { label: 'My Manager', onClick: () => router.push('/agent-profile') },
+     { label: 'POSP Certification', onClick: handleLogout },
+      { label: 'Kyc Profile', onClick: handleLogout },
     { label: 'Log out', onClick: handleLogout },
   ];
 
@@ -58,23 +60,25 @@ const Header = ({ sellFunc }) => {
       </div>
 
       <div className="flex items-center relative" ref={dropdownRef}>
-        <div
-          className="flex items-center cursor-pointer"
-          onClick={() => setIsDropdownOpen((prev) => !prev)}
-        >
-          {profileData?.profilePhoto ? (
-            <img
-              src={profileData.profilePhoto}
-              alt="Profile"
-              className="w-10 h-10 rounded-full object-cover mr-2"
-            />
-          ) : (
-            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-[10px] font-medium mr-2 text-center">
-              No Photo
-            </div>
-          )}
+        <div className="flex items-center cursor-pointer">
+          <div onClick={() => router.push('/profile/MainProfile')}>
+            {profileData?.profilePhoto ? (
+              <img
+                src={profileData.profilePhoto}
+                alt="Profile"
+                className="w-10 h-10 rounded-full object-cover mr-2"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-[10px] font-medium mr-2 text-center">
+                No Photo
+              </div>
+            )}
+          </div>
 
-          <div className="mr-2 hidden md:block">
+          <div
+            className="mr-2 hidden md:block"
+            onClick={() => setIsDropdownOpen((prev) => !prev)}
+          >
             <div className="text-sm font-medium text-gray-800">
               {isLoading
                 ? "Loading..."
@@ -88,6 +92,7 @@ const Header = ({ sellFunc }) => {
           <FontAwesomeIcon
             icon={faChevronDown}
             className="text-gray-500 text-xs hidden md:block"
+            onClick={() => setIsDropdownOpen((prev) => !prev)}
           />
         </div>
 

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Upload } from "lucide-react";
 import Link from "next/link";
+import { FiArrowRight } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import {
   useSubmitBankDetailsMutation,
@@ -13,11 +14,21 @@ import { useGetProfileAgentQuery } from "../../redux/api/profileApi";
 export default function BankDetailsPage() {
   const router = useRouter();
   const { data: bankData } = useGetBankDetailsQuery();
-   const { data: profileData } = useGetProfileAgentQuery();
+  const { data: profileData } = useGetProfileAgentQuery();
   const [submitBank, { isLoading: isSubmitting }] = useSubmitBankDetailsMutation();
   const [updateBank, { isLoading: isUpdating }] = useUpdateBankDetailsMutation();
   const existingBankDoc = bankData?.bankDocument || profileData?.bankDocument;
   const hasExistingDoc = Boolean(existingBankDoc);
+
+  // Check if we're in edit mode (query parameter)
+  const [isEditMode, setIsEditMode] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      setIsEditMode(params.get('edit') === 'true');
+    }
+  }, []);
 
   // FORM STATES
   const [form, setForm] = useState({
@@ -53,7 +64,43 @@ export default function BankDetailsPage() {
 
   // HANDLE INPUT CHANGE
   const handleChange = (name, value) => {
-    setForm((prev) => ({ ...prev, [name]: value }));
+    // Real-time validation to prevent invalid input
+    switch (name) {
+      case "holderName":
+        // Only allow alphabets and spaces
+        if (value === "" || /^[a-zA-Z\s]*$/.test(value)) {
+          setForm((prev) => ({ ...prev, [name]: value }));
+        }
+        break;
+
+      case "accountNumber":
+      case "reAccountNumber":
+        // Only allow digits, max 18 characters
+        if (value === "" || (/^\d*$/.test(value) && value.length <= 18)) {
+          setForm((prev) => ({ ...prev, [name]: value }));
+        }
+        break;
+
+      case "ifsc":
+        // Convert to uppercase and allow only alphanumeric, max 11 characters
+        const ifscValue = value.toUpperCase();
+        if (value === "" || (/^[A-Z0-9]*$/.test(ifscValue) && ifscValue.length <= 11)) {
+          setForm((prev) => ({ ...prev, [name]: ifscValue }));
+        }
+        break;
+
+      case "chequeNumber":
+        // Only allow alphanumeric
+        if (value === "" || /^[a-zA-Z0-9]*$/.test(value)) {
+          setForm((prev) => ({ ...prev, [name]: value }));
+        }
+        break;
+
+      default:
+        setForm((prev) => ({ ...prev, [name]: value }));
+        break;
+    }
+
     setErrors((prev) => ({ ...prev, [name]: "" })); // clear error
   };
 
@@ -61,8 +108,23 @@ export default function BankDetailsPage() {
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
+      // Validate file type - only PDF
+      const validTypes = ['application/pdf'];
+      if (!validTypes.includes(file.type)) {
+        setErrors((prev) => ({ ...prev, file: "Only PDF files are allowed." }));
+        return;
+      }
+
+      // Validate file size - max 10MB
+      const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+      if (file.size > maxSize) {
+        setErrors((prev) => ({ ...prev, file: "File size should not exceed 10MB." }));
+        return;
+      }
+
       setUploadedFile(file);
       setUploadedFileName(file.name);
+      setErrors((prev) => ({ ...prev, file: "" })); // clear file error
     }
   };
 
@@ -75,18 +137,51 @@ export default function BankDetailsPage() {
   const validateForm = () => {
     let newErrors = {};
 
-    if (!form.holderName.trim()) newErrors.holderName = "Account Holder Name is required.";
-    if (!form.bank) newErrors.bank = "Please select a bank.";
-    if (!form.accountNumber.trim()) newErrors.accountNumber = "Account Number is required.";
-    if (!form.reAccountNumber.trim()) newErrors.reAccountNumber = "Please re-enter account number.";
+    // Account Holder Name validation - only alphabets and spaces
+    if (!form.holderName.trim()) {
+      newErrors.holderName = "Account Holder Name is required.";
+    } else if (!/^[a-zA-Z\s]+$/.test(form.holderName)) {
+      newErrors.holderName = "Account Holder Name should contain only alphabets.";
+    } else if (form.holderName.trim().length < 3) {
+      newErrors.holderName = "Account Holder Name should be at least 3 characters long.";
+    }
 
-    if (form.accountNumber && form.reAccountNumber && form.accountNumber !== form.reAccountNumber) {
+    // Bank selection validation
+    if (!form.bank) {
+      newErrors.bank = "Please select a bank.";
+    }
+
+    // Account Number validation - only numbers, 9-18 digits
+    if (!form.accountNumber.trim()) {
+      newErrors.accountNumber = "Account Number is required.";
+    } else if (!/^\d+$/.test(form.accountNumber)) {
+      newErrors.accountNumber = "Account Number should contain only digits.";
+    } else if (form.accountNumber.length < 9 || form.accountNumber.length > 18) {
+      newErrors.accountNumber = "Account Number should be between 9 to 18 digits.";
+    }
+
+    // Re-type Account Number validation
+    if (!form.reAccountNumber.trim()) {
+      newErrors.reAccountNumber = "Please re-enter account number.";
+    } else if (form.accountNumber && form.reAccountNumber && form.accountNumber !== form.reAccountNumber) {
       newErrors.reAccountNumber = "Account numbers do not match.";
     }
 
-    if (!form.ifsc.trim()) newErrors.ifsc = "IFSC Code is required.";
-    if (!form.city.trim()) newErrors.city = "City is required.";
+    // IFSC Code validation - format: 4 letters + 0 + 6 alphanumeric (e.g., SBIN0001234)
+    if (!form.ifsc.trim()) {
+      newErrors.ifsc = "IFSC Code is required.";
+    } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(form.ifsc.toUpperCase())) {
+      newErrors.ifsc = "IFSC Code should be 11 characters (e.g., SBIN0001234).";
+    }
 
+    // City/Branch Address validation - alphanumeric and special characters allowed
+    if (!form.city.trim()) {
+      newErrors.city = "City Address is required.";
+    } else if (form.city.trim().length < 3) {
+      newErrors.city = "City Address should be at least 3 characters long.";
+    }
+
+    // File upload validation
     if (!uploadedFile && !hasExistingDoc) {
       newErrors.file = "Document upload is required.";
     }
@@ -130,15 +225,21 @@ export default function BankDetailsPage() {
   };
 
   return (
-    <div className="max-w-8xl mx-auto px-6 py-10 mt-16">
+    <div className="max-w-8xl mx-auto px-6 py-10 mt-4">
 
       {/* Breadcrumb */}
-      <p className="text-sm text-gray-500 mb-3">
-        <Link href="/agent-profile" className="hover:underline">
-          Agent Profile
-        </Link>{" "}
-        / <span className="text-gray-800 font-medium">Add Bank Details</span>
-      </p>
+<p className="text-sm text-gray-500 mb-3 flex items-center gap-2">
+  <Link
+    href="/agent-profile"
+    className="flex items-center gap-2 font-bold text-gray-800 hover:text-gray-600"
+  >
+    {/* Bold Back Arrow */}
+    <span className="text-lg">&larr;</span>
+    Agent Profile
+  </Link>
+  <span className="text-gray-800 font-medium">/ Add Bank Details</span>
+</p>
+
 
       {/* Main Card */}
       <div className="bg-white shadow rounded-xl p-7">
@@ -146,8 +247,67 @@ export default function BankDetailsPage() {
         {/* Title */}
         <h2 className="text-2xl font-semibold text-gray-800">Bank Details</h2>
         <p className="text-gray-500 text-sm mt-1">
-          Submitting correct bank details is important before carrying out any transactions on the platform.
+          {isEditMode
+            ? "Please verify your identity to make changes to your bank information"
+            : "Submitting correct bank details is important before carrying out any transactions on the platform."}
         </p>
+
+        {/* Current Bank Details Section - Only in Edit Mode */}
+        {isEditMode && (profileData?.bankName || bankData?.bankName) && (
+          <div className="mt-6 mb-6">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-medium text-gray-700">Current Bank Details</h3>
+              <span className="text-xs text-gray-500">
+                Last Modified: {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+              </span>
+            </div>
+
+            {/* Bank Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Bank 1 */}
+              <div className="border border-gray-200 rounded-lg p-4 flex items-center gap-3">
+                <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
+                  <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-800 truncate">
+                    {profileData?.bankName || bankData?.bankName || 'N/A'}
+                  </p>
+                  <p className="text-xs text-gray-500 truncate">
+                    Account ending in XXXXX{(profileData?.accountNumber || bankData?.accountNumber || '0000').slice(-4)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Add more bank cards if needed */}
+              <div className="border border-gray-200 rounded-lg p-4 flex items-center gap-3 opacity-50">
+                <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
+                  <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-800 truncate">ICICI Bank</p>
+                  <p className="text-xs text-gray-500">Account ending in XXXXX6298</p>
+                </div>
+              </div>
+
+              <div className="border border-gray-200 rounded-lg p-4 flex items-center gap-3 opacity-50">
+                <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
+                  <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-800 truncate">HDFC Bank</p>
+                  <p className="text-xs text-gray-500">Account ending in XXXXX6298</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Form */}
         <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-6 w-3xl">
@@ -167,7 +327,100 @@ export default function BankDetailsPage() {
           <div className="md:col-span-2">
             <Select
               label="Select Bank*"
-              options={["State Bank Of India", "HDFC Bank", "ICICI Bank"]}
+              options={[
+                "State Bank of India",
+                "Bank of Baroda",
+                "Bank of India",
+                "Bank of Maharashtra",
+                "Canara Bank",
+                "Central Bank of India",
+                "Indian Overseas Bank",
+                "Indian Bank",
+                "Punjab National Bank",
+                "Union Bank of India",
+                "Punjab & Sind Bank",
+                "UCO Bank",
+                "Axis Bank Limited",
+                "Bandhan Bank Limited",
+                "CSB Bank Limited",
+                "City Union Bank Limited",
+                "DCB Bank Limited",
+                "Dhanlaxmi Bank Limited",
+                "Federal Bank Limited",
+                "HDFC Bank Limited",
+                "ICICI Bank Limited",
+                "IndusInd Bank Limited",
+                "IDFC FIRST Bank Limited",
+                "Jammu & Kashmir Bank Limited",
+                "Karnataka Bank Limited",
+                "Karur Vysya Bank Limited",
+                "Kotak Mahindra Bank Limited",
+                "Nainital Bank Limited",
+                "RBL Bank Limited",
+                "South Indian Bank Limited",
+                "Tamilnad Mercantile Bank Limited",
+                "YES Bank Limited",
+                "IDBI Bank Limited",
+                "Coastal Local Area Bank Ltd.",
+                "Krishna Bhima Samruddhi Local Area Bank Limited",
+                "AU Small Finance Bank Limited",
+                "Capital Small Finance Bank Limited",
+                "Equitas Small Finance Bank Limited",
+                "ESAF Small Finance Bank Limited",
+                "Suryoday Small Finance Bank Limited",
+                "Ujjivan Small Finance Bank Limited",
+                "Utkarsh Small Finance Bank Limited",
+                "Jana Small Finance Bank Limited",
+                "Shivalik Small Finance Bank Limited",
+                "Unity Small Finance Bank Limited",
+                "Airtel Payments Bank Limited",
+                "India Post Payments Bank Limited",
+                "Fino Payments Bank Limited",
+                "Paytm Payments Bank Limited",
+                "Jio Payments Bank Limited",
+                "NSDL Payments Bank Limited",
+                "AB Bank PLC",
+                "American Express Banking Corporation",
+                "Australia and New Zealand Banking Group Limited",
+                "Bank of America",
+                "Bank of Bahrain and Kuwait B.S.C.",
+                "Bank of Ceylon",
+                "Bank of Nova Scotia",
+                "Bank of China Limited",
+                "Barclays Bank Plc.",
+                "BNP Paribas",
+                "Citibank N.A.",
+                "Cooperatieve Rabobank U.A.",
+                "Credit Agricole Corporate and Investment Bank",
+                "CTBC Bank Co., Limited",
+                "DBS Bank India Limited",
+                "Deutsche Bank A.G.",
+                "Doha Bank Q.P.S.C",
+                "Emirates NBD Bank P.J.S.C",
+                "First Abu Dhabi Bank PJSC",
+                "FirstRand Bank Limited",
+                "Hong Kong and Shanghai Banking Corporation Limited",
+                "Industrial and Commercial Bank of China Limited",
+                "Industrial Bank of Korea",
+                "J.P. Morgan Chase Bank N.A.",
+                "JSC VTB Bank",
+                "KEB Hana Bank",
+                "Kookmin Bank",
+                "Mashreqbank P.S.C",
+                "Mizuho Bank Ltd.",
+                "MUFG Bank, Ltd.",
+                "NatWest Markets plc",
+                "NongHyup Bank",
+                "PT Bank Maybank Indonesia TBK",
+                "Qatar National Bank (Q.P.S.C)",
+                "SBM Bank (India) limited",
+                "Sberbank",
+                "Shinhan Bank",
+                "Societe Generale",
+                "Sonali Bank PLC",
+                "Standard Chartered Bank",
+                "Sumitomo Mitsui Banking Corporation",
+              ]}
               value={form.bank}
               onChange={(e) => handleChange("bank", e.target.value)}
             />
@@ -178,20 +431,25 @@ export default function BankDetailsPage() {
           <div className="md:col-span-2">
             <Input
               label="Account Number*"
-              placeholder="Enter account number"
+              placeholder="Enter account number (9-18 digits)"
               value={form.accountNumber}
               onChange={(e) => handleChange("accountNumber", e.target.value)}
+              maxLength={18}
             />
             {errors.accountNumber && <p className="text-red-500 text-xs">{errors.accountNumber}</p>}
+            {!errors.accountNumber && form.accountNumber && (
+              <p className="text-gray-500 text-xs mt-1">{form.accountNumber.length}/18 digits</p>
+            )}
           </div>
 
           {/* RE-TYPE ACCOUNT NUMBER */}
           <div className="md:col-span-2">
             <Input
               label="Re-Type Account Number*"
-              placeholder="Enter account number"
+              placeholder="Re-enter account number"
               value={form.reAccountNumber}
               onChange={(e) => handleChange("reAccountNumber", e.target.value)}
+              maxLength={18}
             />
             {errors.reAccountNumber && <p className="text-red-500 text-xs">{errors.reAccountNumber}</p>}
           </div>
@@ -200,11 +458,15 @@ export default function BankDetailsPage() {
           <div className="md:col-span-2">
             <Input
               label="IFSC Code*"
-              placeholder="eg: SBIN0058662"
+              placeholder="eg: SBIN0058662 (11 characters)"
               value={form.ifsc}
               onChange={(e) => handleChange("ifsc", e.target.value)}
+              maxLength={11}
             />
             {errors.ifsc && <p className="text-red-500 text-xs">{errors.ifsc}</p>}
+            {!errors.ifsc && form.ifsc && (
+              <p className="text-gray-500 text-xs mt-1">{form.ifsc.length}/11 characters</p>
+            )}
           </div>
 
           {/* CITY */}
@@ -303,7 +565,7 @@ export default function BankDetailsPage() {
 
 /* -------------------- Reusable Components -------------------- */
 
-function Input({ label, placeholder, value, onChange }) {
+function Input({ label, placeholder, value, onChange, maxLength }) {
   return (
     <div>
       <label className="text-sm text-gray-700">{label}</label>
@@ -311,7 +573,8 @@ function Input({ label, placeholder, value, onChange }) {
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700"
+        maxLength={maxLength}
+        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
       />
     </div>
   );
@@ -324,9 +587,9 @@ function Select({ label, options, value, onChange }) {
       <select
         value={value}
         onChange={onChange}
-        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-700"
+        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
       >
-        <option value="">Select</option>
+        <option value="">-- Select Bank --</option>
         {options.map((opt, idx) => (
           <option key={idx} value={opt}>
             {opt}

@@ -136,12 +136,139 @@ const ProfileForm = () => {
         state: ''
     });
 
+    // Form validation states
+    const [formData, setFormData] = useState({
+        aadhaarNumber: '',
+        panName: '',
+        panNumber: '',
+        marksheetRegNo: ''
+    });
+
+    const [errors, setErrors] = useState({});
+
     const handleProfileChange = (e) => {
         const { name, value } = e.target;
+
+        // Real-time validation for pincode - only 6 digits
+        if (name === 'pincode') {
+            if (value === '' || (/^\d*$/.test(value) && value.length <= 6)) {
+                setProfileData((prev) => ({
+                    ...prev,
+                    [name]: value
+                }));
+                setErrors((prev) => ({ ...prev, [name]: '' }));
+            }
+            return;
+        }
+
         setProfileData((prev) => ({
             ...prev,
             [name]: value
         }));
+        setErrors((prev) => ({ ...prev, [name]: '' }));
+    };
+
+    // Handle form data changes with validation
+    const handleFormDataChange = (name, value) => {
+        switch (name) {
+            case 'aadhaarNumber':
+                // Only allow digits, max 12 characters
+                if (value === '' || (/^\d*$/.test(value) && value.length <= 12)) {
+                    setFormData((prev) => ({ ...prev, [name]: value }));
+                    setErrors((prev) => ({ ...prev, [name]: '' }));
+                }
+                break;
+
+            case 'panNumber':
+                // PAN format: 5 letters + 4 digits + 1 letter (ABCDE1234F)
+                const panValue = value.toUpperCase();
+                if (value === '' || (/^[A-Z0-9]*$/.test(panValue) && panValue.length <= 10)) {
+                    setFormData((prev) => ({ ...prev, [name]: panValue }));
+                    setErrors((prev) => ({ ...prev, [name]: '' }));
+                }
+                break;
+
+            case 'panName':
+                // Only allow alphabets and spaces
+                if (value === '' || /^[a-zA-Z\s]*$/.test(value)) {
+                    setFormData((prev) => ({ ...prev, [name]: value }));
+                    setErrors((prev) => ({ ...prev, [name]: '' }));
+                }
+                break;
+
+            case 'marksheetRegNo':
+                // Allow alphanumeric
+                if (value === '' || /^[a-zA-Z0-9]*$/.test(value)) {
+                    setFormData((prev) => ({ ...prev, [name]: value }));
+                    setErrors((prev) => ({ ...prev, [name]: '' }));
+                }
+                break;
+
+            default:
+                setFormData((prev) => ({ ...prev, [name]: value }));
+                setErrors((prev) => ({ ...prev, [name]: '' }));
+                break;
+        }
+    };
+
+    // Validation function
+    const validateForm = () => {
+        let newErrors = {};
+
+        // Address validation
+        if (!profileData.address1.trim()) {
+            newErrors.address1 = "Address 1 is required.";
+        } else if (profileData.address1.trim().length < 5) {
+            newErrors.address1 = "Address should be at least 5 characters long.";
+        }
+
+        // Pincode validation - exactly 6 digits
+        if (!profileData.pincode.trim()) {
+            newErrors.pincode = "Pincode is required.";
+        } else if (!/^\d{6}$/.test(profileData.pincode)) {
+            newErrors.pincode = "Pincode should be exactly 6 digits.";
+        }
+
+        // City validation
+        if (!profileData.city.trim()) {
+            newErrors.city = "City is required.";
+        } else if (profileData.city.trim().length < 2) {
+            newErrors.city = "City name should be at least 2 characters long.";
+        }
+
+        // District validation
+        if (!profileData.district) {
+            newErrors.district = "Please select a district.";
+        }
+
+        // State validation
+        if (!profileData.state) {
+            newErrors.state = "Please select a state.";
+        }
+
+        // Aadhaar validation - exactly 12 digits
+        if (formData.aadhaarNumber) {
+            if (!/^\d{12}$/.test(formData.aadhaarNumber)) {
+                newErrors.aadhaarNumber = "Aadhaar number should be exactly 12 digits.";
+            }
+        }
+
+        // PAN validation - 5 letters + 4 digits + 1 letter
+        if (formData.panNumber) {
+            if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.panNumber)) {
+                newErrors.panNumber = "Invalid PAN format (e.g., ABCDE1234F).";
+            }
+        }
+
+        // PAN Name validation
+        if (formData.panNumber && !formData.panName.trim()) {
+            newErrors.panName = "Name is required for PAN card.";
+        } else if (formData.panName && formData.panName.trim().length < 3) {
+            newErrors.panName = "Name should be at least 3 characters long.";
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
     };
 
 
@@ -169,22 +296,15 @@ const ProfileForm = () => {
     };
     const handleSubmitDocuments = async (e) => {
         e.preventDefault();
+
+        // Validate form before submission
+        if (!validateForm()) {
+            alert('Please fix all validation errors before submitting.');
+            return;
+        }
+
         try {
             await axios.post('http://localhost:8080/agent/update', {
-                // Add all the data you want to send
-                // userId: "c70402ce-7c6c-49dd-b2b1-29c202caf8ee",
-                // address1: profileData.address1,
-                // address2: profileData.address2,
-                // pincode: profileData.pincode,
-                // city: profileData.city,
-                // district: profileData.district,
-                // state: profileData.state,
-                // marksheet: '',
-                // aadhaar: '',
-                // passport: '',
-                // pan: '',
-                // Add other fields as needed
-
                 "userId": userData?.id,
                 "address_line_1": profileData.address1,
                 "address_line_2": profileData.address2,
@@ -192,21 +312,23 @@ const ProfileForm = () => {
                 "state": profileData.state,
                 "country": "India",
                 "postal_code": profileData.pincode,
+                "aadhar_number": formData.aadhaarNumber,
                 "aadhar_front_url": "https://example.com/aadhar-front.jpg",
                 "aadhar_back_url": "https://example.com/aadhar-back.jpg",
                 "pan_card_url": "https://example.com/pan.jpg",
+                "pan_number": formData.panNumber,
+                "pan_name": formData.panName,
                 "selfie_url": "https://example.com/selfie.jpg",
                 "bank_name": bankDetails.selectedBank,
                 "account_number": bankDetails.accountNumber,
                 "ifsc_code": bankDetails.ifscCode,
                 "account_holder_name": bankDetails.accountHolderName
-
             });
             alert('Documents submitted successfully');
-            setKycStatus('pending'); // Reset status to pending after submission
-
+            setKycStatus('pending');
         } catch (err) {
             console.error('Failed to submit documents', err);
+            alert('Failed to submit documents. Please try again.');
         }
     };
     const infoItems = [
@@ -335,6 +457,7 @@ const ProfileForm = () => {
                                             onChange={handleProfileChange}
                                             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                                         />
+                                        {errors.address1 && <p className="text-red-500 text-xs mt-1">{errors.address1}</p>}
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -359,8 +482,13 @@ const ProfileForm = () => {
                                             placeholder="eg: 151201"
                                             value={profileData.pincode}
                                             onChange={handleProfileChange}
+                                            maxLength={6}
                                             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                                         />
+                                        {errors.pincode && <p className="text-red-500 text-xs mt-1">{errors.pincode}</p>}
+                                        {!errors.pincode && profileData.pincode && (
+                                            <p className="text-gray-500 text-xs mt-1">{profileData.pincode.length}/6 digits</p>
+                                        )}
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -379,6 +507,7 @@ const ProfileForm = () => {
                                                 <i className="fas fa-chevron-down text-gray-400 text-xs"></i>
                                             </div>
                                         </div>
+                                        {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -398,6 +527,7 @@ const ProfileForm = () => {
                                                 <i className="fas fa-chevron-down text-gray-400 text-xs"></i>
                                             </div>
                                         </div>
+                                        {errors.district && <p className="text-red-500 text-xs mt-1">{errors.district}</p>}
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -417,6 +547,7 @@ const ProfileForm = () => {
                                                 <i className="fas fa-chevron-down text-gray-400 text-xs"></i>
                                             </div>
                                         </div>
+                                        {errors.state && <p className="text-red-500 text-xs mt-1">{errors.state}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -437,8 +568,11 @@ const ProfileForm = () => {
                                             <input
                                                 type="text"
                                                 placeholder="Marksheet Reg. No."
+                                                value={formData.marksheetRegNo}
+                                                onChange={(e) => handleFormDataChange('marksheetRegNo', e.target.value)}
                                                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                                             />
+                                            {errors.marksheetRegNo && <p className="text-red-500 text-xs mt-1">{errors.marksheetRegNo}</p>}
                                         </div>
                                         <div className="mb-4">
                                             <input
@@ -519,9 +653,16 @@ const ProfileForm = () => {
                                         <div className="mb-4">
                                             <input
                                                 type="text"
-                                                placeholder="Enter Aadhaar No."
+                                                placeholder="Enter Aadhaar No. (12 digits)"
+                                                value={formData.aadhaarNumber}
+                                                onChange={(e) => handleFormDataChange('aadhaarNumber', e.target.value)}
+                                                maxLength={12}
                                                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                                             />
+                                            {errors.aadhaarNumber && <p className="text-red-500 text-xs mt-1">{errors.aadhaarNumber}</p>}
+                                            {!errors.aadhaarNumber && formData.aadhaarNumber && (
+                                                <p className="text-gray-500 text-xs mt-1">{formData.aadhaarNumber.length}/12 digits</p>
+                                            )}
                                         </div>
                                         <div className="mb-4">
                                             <input
@@ -572,14 +713,24 @@ const ProfileForm = () => {
                                         <div className="mb-4">
                                             <input
                                                 type="text"
-                                                placeholder="Name"
+                                                placeholder="Name (as per PAN)"
+                                                value={formData.panName}
+                                                onChange={(e) => handleFormDataChange('panName', e.target.value)}
                                                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm mb-3"
                                             />
+                                            {errors.panName && <p className="text-red-500 text-xs mb-3">{errors.panName}</p>}
                                             <input
                                                 type="text"
-                                                placeholder="PAN No."
+                                                placeholder="PAN No. (e.g., ABCDE1234F)"
+                                                value={formData.panNumber}
+                                                onChange={(e) => handleFormDataChange('panNumber', e.target.value)}
+                                                maxLength={10}
                                                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                                             />
+                                            {errors.panNumber && <p className="text-red-500 text-xs mt-1">{errors.panNumber}</p>}
+                                            {!errors.panNumber && formData.panNumber && (
+                                                <p className="text-gray-500 text-xs mt-1">{formData.panNumber.length}/10 characters</p>
+                                            )}
                                         </div>
                                         <div className="mb-4">
                                             <input
