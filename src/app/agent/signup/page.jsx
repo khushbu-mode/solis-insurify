@@ -238,7 +238,7 @@ const Signup = () => {
         <div className="mt-6 text-center">
           <span className="text-gray-600">Already a member?</span>{' '}
           <span
-            onClick={() => router.push('/agent/login')}
+            onClick={() => router.push('/')}
             className="text-blue-900 hover:underline cursor-pointer"
           >
             Login
