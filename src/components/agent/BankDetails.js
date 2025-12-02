@@ -21,7 +21,7 @@ import {
     faIndianRupeeSign
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useRef, useState } from 'react';
-import AddBankDetails from '../bankDetails/AddBankDetails';
+import BankDetailsPage from '../bankDetails/AddBankDetails';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import InnerCompHeader from './InnerCompHeader';
@@ -245,7 +245,7 @@ const BankDetails = () => {
             <div className="w-full max-w-7xl bg-gray-100 min-h-[1024px] pb-10">
 
                 <InnerCompHeader heading={"Bank Details"} />
-                <AddBankDetails />
+                <BankDetailsPage />
 
             </div>
         </div>
