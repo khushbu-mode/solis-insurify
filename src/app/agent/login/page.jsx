@@ -46,7 +46,7 @@ const Login = () => {
         {/* LEFT IMAGE */}
         <Image
           src={LoginImage}
-          alt="Sign In"
+          alt=""
           className="w-[400px] h-[350px] object-contain"
           width={600}
           height={500}
@@ -55,11 +55,11 @@ const Login = () => {
 
         {/* RIGHT CARD */}
         <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
-          <h2 className="text-2xl font-semibold mb-6 text-gray-700">Sign In</h2>
+          <h2 className="text-2xl font-semibold mb-6 text-gray-700">Login</h2>
 
           <div className="mb-4 text-gray-700">
             <label htmlFor="mobile" className="block text-sm font-medium mb-1">
-              Mobile Number<span className="text-red-500">*</span>
+              Enter Email ID<span className="text-red-500">*</span>
             </label>
 
             <div className="flex items-center">

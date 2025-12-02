@@ -21,7 +21,7 @@ const Profile = () => {
 
     if (!token) {
       alert('You are not authenticated!');
-      router.push('/agent/login'); // or redirect to login/signup
+      router.push('/'); // or redirect to login/signup
     } else {
       // console.log('Auth token found:', token);
       // You can now use this token for API calls or display user info

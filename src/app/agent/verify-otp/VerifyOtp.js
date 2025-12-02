@@ -92,17 +92,17 @@ const VerifyOtp = () => {
 
         <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
           <h2 className="text-2xl font-semibold text-gray-700 mb-1">
-            Verify your mobile number
+            Verify your Email
           </h2>
 
           <div className="mb-6 font-thin text-sm text-gray-600">
-            We've sent an OTP to {mobile}{' '}
-            <span
+            We've sent an OTP to your registered email address {" "}
+            {/* <span
               onClick={() => router.push('/agent/login')}
               className="text-[#2D3691] cursor-pointer"
             >
               Change number
-            </span>
+            </span> */}
           </div>
 
           {/* ✅ Show OTP from API response for testing */}
