@@ -1,0 +1,123 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { useRouter, usePathname } from 'next/navigation';
+import { useGetProfileAgentQuery, profileApi } from '../../redux/api/profileApi';
+import { agentApi } from '../../redux/api/agentApi';
+import Cookies from "js-cookie";
+import { useDispatch } from "react-redux";
+
+const Header = ({ sellFunc }) => {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const dispatch = useDispatch();
+
+  const { data: profileData, isLoading } = useGetProfileAgentQuery();
+
+  const handleClickOutside = (event) => {
+    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      setIsDropdownOpen(false);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // ✅ Logout handler
+  const handleLogout = () => {
+    try {
+      Cookies.remove("authToken"); // clear cookie
+      dispatch(agentApi.util.resetApiState());
+      dispatch(profileApi.util.resetApiState());
+    } catch (err) {
+      console.error("Logout error:", err);
+    } finally {
+      router.push("/"); // redirect
+    }
+  };
+
+  const dropdownItems = [
+    { label: 'My Manager', onClick: () => router.push('/agent-profile') },
+     { label: 'POSP Certification', onClick: handleLogout },
+      { label: 'Kyc Profile', onClick: handleLogout },
+    { label: 'Log out', onClick: handleLogout },
+  ];
+
+  return (
+    <header className="bg-white shadow-sm fixed top-0 left-0 w-full flex justify-between items-center z-30 px-2 py-3">
+      <div className="flex items-center">
+        <a href="/agent-profile" className="flex items-center font-bold text-purple-700">
+          <div className='hidden lg:block'>
+            <img src="/logo/.png" alt="My Logo" height={30} />
+          </div>
+        </a>
+      </div>
+
+      <div className="flex items-center relative" ref={dropdownRef}>
+        <div className="flex items-center cursor-pointer">
+          <div onClick={() => router.push('/profile/MainProfile')}>
+            {profileData?.profilePhoto ? (
+              <img
+                src={profileData.profilePhoto}
+                alt="Profile"
+                className="w-10 h-10 rounded-full object-cover mr-2"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-[10px] font-medium mr-2 text-center">
+                No Photo
+              </div>
+            )}
+          </div>
+
+          <div
+            className="mr-2 hidden md:block"
+            onClick={() => setIsDropdownOpen((prev) => !prev)}
+          >
+            <div className="text-sm font-medium text-gray-800">
+              {isLoading
+                ? "Loading..."
+                : `${profileData?.firstName || ""} ${profileData?.lastName || ""}`}
+            </div>
+            <div className="text-xs text-gray-500">
+              Agent ({profileData?.agentId || "N/A"})
+            </div>
+          </div>
+
+          <FontAwesomeIcon
+            icon={faChevronDown}
+            className="text-gray-500 text-xs hidden md:block"
+            onClick={() => setIsDropdownOpen((prev) => !prev)}
+          />
+        </div>
+
+        {isDropdownOpen && (
+          <div className="absolute right-0 top-14 bg-white rounded-lg shadow-md w-52">
+            <ul className="py-2 text-sm text-gray-700">
+              {dropdownItems.map((item, index) => (
+                <li key={index}>
+                  <button
+                    onClick={item.onClick}
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-black cursor-pointer transition-colors w-full text-left"
+                  >
+                    {item.label}
+                  </button>
+                  {index < dropdownItems.length - 1 && (
+                    <hr className="border-gray-200" />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+};
+
+export default Header;

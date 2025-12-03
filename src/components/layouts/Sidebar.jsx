@@ -47,7 +47,7 @@ export default function Sidebar() {
   }, []);
 
   // ❗ Fields disabled for new/signup users
-  const restrictedLabels = ['Lead', 'Business', 'Claim', 'Learn', 'Help'];
+  const restrictedLabels = ['Home', 'Lead', 'Business', 'Claim', 'Learn', 'Help'];
 
   // Add disabled flags to menu items
   const finalMenuItems = menuItems.map((item) => ({

@@ -1,20 +1,309 @@
 "use client";
 
-import { useState } from "react";
-import { Upload, User, Camera, CreditCard, FileText, IdCard, FolderIcon, Building2, Info } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Upload,
+  User,
+  Camera,
+  CreditCard,
+  FileText,
+  IdCard,
+  FolderIcon,
+  Building2,
+  Info,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
+import {
+  useGetProfileAgentQuery,
+  useUpdateProfileMutation,
+} from "../../redux/api/profileApi";
+import {
+  useUploadKycMutation,
+  usePatchUploadKycMutation,
+} from "../../redux/api/agentApi";
+import toast from "react-hot-toast";
 
 export default function AgentProfile() {
   const [marksheet, setMarksheet] = useState(null);
   const [passportPhoto, setPassportPhoto] = useState(null);
+  const [marksheetNo, setMarksheetNo] = useState("");
   const [aadhaarFront, setAadhaarFront] = useState(null);
   const [aadhaarBack, setAadhaarBack] = useState(null);
   const [panCard, setPanCard] = useState(null);
+  const [additionalDoc, setAdditionalDoc] = useState(null);
+  const [profilePhotoFile, setProfilePhotoFile] = useState(null);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [aadhaarNumber, setAadhaarNumber] = useState("");
+  const [panNumber, setPanNumber] = useState("");
+  const [address, setAddress] = useState("");
+  const [address2, setAddress2] = useState("");
+  const [pincode, setPincode] = useState("");
+  const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
+  const [state, setState] = useState("");
+  const [errors, setErrors] = useState({});
+  const draftKey = "agent-profile-draft";
 
   const router = useRouter();
+  const {
+    data: profileData,
+    isLoading,
+    error,
+    refetch,
+  } = useGetProfileAgentQuery();
+  const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
+  const [uploadKyc, { isLoading: isUploading }] = useUploadKycMutation();
+  const [patchUploadKyc, { isLoading: isPatchUploading }] = usePatchUploadKycMutation();
+  const existingAadhaarFront =
+    profileData?.documents?.aadhaarCardFront ||
+    profileData?.documents?.aadhaarFront;
+  const existingAadhaarBack =
+    profileData?.documents?.aadhaarCardBack ||
+    profileData?.documents?.aadhaarBack;
+  const existingPan = profileData?.documents?.panCard;
+  const existingProfilePhoto =
+    profilePhotoPreview ||
+    profileData?.profilePhoto ||
+    profileData?.documents?.profilePhoto ||
+    profileData?.documents?.passportPhoto;
+  const existingMarksheet =
+    profileData?.marksheetUrl || profileData?.documents?.marksheet;
+
+  useEffect(() => {
+    const savedDraft = localStorage.getItem(draftKey);
+    const draft = savedDraft ? JSON.parse(savedDraft) : {};
+    const pick = (draftVal, apiVal) => {
+      const cleanedDraft =
+        typeof draftVal === "string" ? draftVal.trim() : draftVal;
+      if (cleanedDraft && cleanedDraft !== "undefined" && cleanedDraft !== "null") {
+        return cleanedDraft;
+      }
+      if (apiVal) return apiVal;
+      return "";
+    };
+
+    setFirstName(pick(draft.firstName, profileData?.firstName));
+    setLastName(pick(draft.lastName, profileData?.lastName));
+    setEmail(pick(draft.email, profileData?.email || profileData?.user?.email));
+    setAadhaarNumber(pick(draft.aadhaarNumber, profileData?.aadhaarNumber));
+    setPanNumber(pick(draft.panNumber, profileData?.panNumber));
+    setAddress(pick(draft.address, profileData?.address));
+    setAddress2(
+      pick(draft.address2, profileData?.address2 || profileData?.address_line_2)
+    );
+    setPincode(
+      pick(draft.pincode, profileData?.pincode || profileData?.postal_code)
+    );
+    setCity(pick(draft.city, profileData?.city));
+    setDistrict(pick(draft.district, profileData?.district));
+    setState(pick(draft.state, profileData?.state));
+    setProfilePhotoPreview(
+      profileData?.profilePhoto || profileData?.documents?.profilePhoto || null
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileData]);
+
+  // Auto-save textual fields (not files) for draft recovery
+  useEffect(() => {
+    const draft = {
+      firstName,
+      lastName,
+      email,
+      aadhaarNumber,
+      panNumber,
+      address,
+      address2,
+      pincode,
+      city,
+      district,
+      state,
+    };
+    localStorage.setItem(draftKey, JSON.stringify(draft));
+  }, [firstName, lastName, email, aadhaarNumber, panNumber, address, address2, pincode, city, district, state]);
+
+  // Cleanup object URL when unmounting or replacing preview
+  useEffect(() => {
+    return () => {
+      if (profilePhotoPreview && profilePhotoPreview.startsWith("blob:")) {
+        URL.revokeObjectURL(profilePhotoPreview);
+      }
+    };
+  }, [profilePhotoPreview]);
+
+  const handleSubmitProfile = async () => {
+    let validationErrors = {};
+
+    // 1️⃣ Name validation
+    // if (!firstName || !lastName) {
+    //   toast.error("Please fill in your name.");
+    //   return;
+    // }
+
+    // 2️⃣ Address validation
+    if (!address || !pincode) {
+      toast.error("Please fill address and pincode.");
+      return;
+    }
+
+    // 3️⃣ Aadhaar validation - exactly 12 digits
+    if (aadhaarNumber) {
+      const plainAadhaar = aadhaarNumber.replace(/\D/g, '');
+      if (plainAadhaar.length !== 12) {
+        validationErrors.aadhaarNumber = 'Aadhaar number must be exactly 12 digits.';
+        toast.error('Invalid Aadhaar Number — must be exactly 12 digits');
+        setErrors(validationErrors);
+        return;
+      }
+    }
+
+    // 4️⃣ PAN validation - 5 letters + 4 digits + 1 letter (e.g., ABCDE1234F)
+    if (panNumber) {
+      const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+      if (!panRegex.test(panNumber)) {
+        validationErrors.panNumber = 'Invalid PAN format (e.g., ABCDE1234F).';
+        toast.error('Invalid PAN format — must be 5 letters + 4 digits + 1 letter (e.g., ABCDE1234F)');
+        setErrors(validationErrors);
+        return;
+      }
+    }
+
+    // Clear errors if validation passes
+    setErrors({});
+
+    const hasAadhaarFront = aadhaarFront || existingAadhaarFront;
+    const hasAadhaarBack = aadhaarBack || existingAadhaarBack;
+    const hasPan = panCard || existingPan;
+    const hasPassport = passportPhoto || existingProfilePhoto;
+
+    if (!hasAadhaarFront || !hasAadhaarBack || !hasPan || !hasPassport) {
+      toast.error("Please upload all required KYC documents.");
+      return;
+    }
+
+    try {
+      // 1) Update basic profile
+      const profileForm = new FormData();
+      profileForm.append("firstName", firstName);
+      profileForm.append("lastName", lastName);
+      // Use email from profileData if state email is empty
+      const emailToSubmit = email || profileData?.email || profileData?.user?.email || "";
+      profileForm.append("email", emailToSubmit);
+      profileForm.append("address", address);
+      profileForm.append("pincode", pincode);
+      if (profilePhotoFile) {
+        profileForm.append("profilePhoto", profilePhotoFile);
+      }
+      await updateProfile(profileForm).unwrap();
+
+      // 2) Upload KYC documents
+      const fd = new FormData();
+      fd.append("aadhaarNumber", aadhaarNumber);
+      fd.append("panNumber", panNumber);
+      if (aadhaarFront) fd.append("aadhaarFront", aadhaarFront);
+      if (aadhaarBack) fd.append("aadhaarBack", aadhaarBack);
+      if (panCard) fd.append("panCard", panCard);
+      if (marksheet) fd.append("marksheet", marksheet);
+      if (passportPhoto) fd.append("passportPhoto", passportPhoto);
+      if (additionalDoc) {
+        fd.append("additionalDocument", additionalDoc);
+      }
+      // Use PATCH when nothing new to upload, otherwise POST with files
+      const hasNewUploads =
+        aadhaarFront ||
+        aadhaarBack ||
+        panCard ||
+        marksheet ||
+        passportPhoto ||
+        additionalDoc;
+      const hasExistingDocs =
+        existingProfilePhoto ||
+        existingPan ||
+        existingAadhaarFront ||
+        existingAadhaarBack ||
+        existingMarksheet;
+
+      if (hasNewUploads) {
+        await uploadKyc(fd).unwrap();
+      } else {
+        // fall back to PATCH to re-submit existing doc URLs when nothing new
+        if (hasExistingDocs) {
+          const payload = {
+            panNumber,
+            aadhaarNumber,
+            kycStatus: "PENDING",
+            documents: {
+              profilePhoto: existingProfilePhoto || undefined,
+              panCard: existingPan || undefined,
+              aadhaarCardFront: existingAadhaarFront || undefined,
+              aadhaarCardBack: existingAadhaarBack || undefined,
+              marksheet: existingMarksheet || undefined,
+            },
+          };
+          await patchUploadKyc(payload).unwrap();
+        } else {
+          // No new uploads and no existing docs; still attempt POST to enforce validation
+          await uploadKyc(fd).unwrap();
+        }
+      }
+
+      localStorage.removeItem(draftKey);
+      toast.success("All documents submitted successfully!");
+      router.push("/verification-details");
+    } catch (err) {
+      console.error("Failed to save profile", err);
+      toast.error("Could not complete submission. Please try again.");
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="p-6 mt-4">
+        <p className="text-gray-600">Loading profile...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 mt-4">
+        <p className="text-red-500 mb-2">Failed to load profile.</p>
+        <button
+          onClick={() => refetch()}
+          className="px-3 py-2 bg-[#2D1E63] text-white rounded-md text-sm"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  const fullName =
+    `${profileData?.firstName || ""} ${profileData?.lastName || ""}`.trim() ||
+    "—";
+  const agentCode = profileData?.agentId || profileData?.temp_id || "—";
+  const mobile =
+    profileData?.mobile ||
+    profileData?.phone ||
+    profileData?.user?.mobile ||
+    "—";
+  const displayEmail =
+    profileData?.email || profileData?.user?.email || email || "—";
+  const manager = profileData?.referredByRmName || "Not assigned yet";
+  const referredBy =
+    profileData?.referredBy || profileData?.referredByRmName || "—";
+  const referredByTemp = profileData?.referredBy || profileData?.referredByRmName || "N/A";
+  const referredById = profileData?.referredById || profileData?.referredByCode || profileData?.agentId || "";
+  const avatarSrc =
+    profilePhotoPreview ||
+    profileData?.profilePhoto ||
+    profileData?.documents?.profilePhoto;
+  const kycStatus = profileData?.kycStatus || "PENDING";
 
   return (
-    <div className="p-6 mt-4">
+    <div className="p-6 mt-8">
 
       <h2 className="text-xl font-regular text-gray-800 mb-6">Agent Profile</h2>
 
@@ -27,22 +316,45 @@ export default function AgentProfile() {
         <div className="flex items-center justify-between pb-6 border-b">
           <div className="flex items-center gap-4">
             <div className="relative">
-              <div className="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center">
-                <User size={30} className="text-gray-600" />
-              </div>
-              <div className="absolute bottom-0 right-0 w-6 h-6 bg-white border rounded-full flex items-center justify-center shadow">
+              {avatarSrc ? (
+                <img
+                  src={avatarSrc}
+                  alt="Profile"
+                  className="w-16 h-16 rounded-full object-cover border"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center">
+                  <User size={30} className="text-gray-600" />
+                </div>
+              )}
+              <label className="absolute bottom-0 right-0 w-6 h-6 bg-white border rounded-full flex items-center justify-center shadow cursor-pointer">
                 <span className="text-gray-500 text-xs">✎</span>
-              </div>
+                <input
+                  type="file"
+                  className="hidden"
+                  accept=".jpg,.jpeg,.png"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    if (profilePhotoPreview && profilePhotoPreview.startsWith("blob:")) {
+                      URL.revokeObjectURL(profilePhotoPreview);
+                    }
+                    setProfilePhotoFile(file);
+                    setProfilePhotoPreview(file ? URL.createObjectURL(file) : (profileData?.profilePhoto || profileData?.documents?.profilePhoto || null));
+                  }}
+                />
+              </label>
             </div>
 
             <div>
               <h3 className="text-[18px] font-semibold text-[#1A1A1A] leading-tight">
-                John Doe
+                {fullName}
               </h3>
-              <p className="text-[13px] text-[#6B7280]">Agent Code: 3421061</p>
+              <p className="text-[13px] text-[#6B7280]">
+                Agent Code: {agentCode}
+              </p>
 
               <span className="px-3 py-[3px] text-[11px] bg-[#FEECDC] text-[#EA580C] rounded-full inline-block mt-2 font-medium">
-                KYC Pending
+                KYC {kycStatus}
               </span>
             </div>
           </div>
@@ -51,18 +363,18 @@ export default function AgentProfile() {
         {/* Contact Information */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-6">
 
-          <InfoBlock label="Mobile No." value="+91 9888900000" />
-          <InfoBlock label="Email" value="john_doe@abc.com" />
+          <InfoBlock label="Mobile No." value={mobile} />
+          <EmailInfoBlock label="Email" value={displayEmail} />
 
           <div className="flex items-center gap-1">
             <div>
               <p className="text-[13px] text-[#6B7280] mb-1">Manager Name</p>
-              <p className="text-[14px] text-[#6B7280]">Not assigned yet</p>
+              <p className="text-[14px] text-[#6B7280]">{manager}</p>
             </div>
             <Info size={18} className="text-gray-400 mt-4 cursor-help" />
           </div>
 
-          <InfoBlock label="Referred By" value="John Doe (584457)" />
+          <InfoBlock label="Referred By" value={referredBy} />
 
         </div>
       </div>
@@ -75,15 +387,50 @@ export default function AgentProfile() {
         <SectionTitle title="Address" />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="Address 1" placeholder="Enter address 1" required />
-          <Input label="Address 2" placeholder="Enter address 2" />
+          <Input
+            label="Address 1"
+            placeholder="Enter address 1"
+            required
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+          />
+          <Input
+            label="Address 2"
+            placeholder="Enter address 2"
+            value={address2}
+            onChange={(e) => setAddress2(e.target.value)}
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-          <Input label="Pincode" placeholder="eg: 151201" required />
-          <Input label="City" placeholder="Enter city name" required />
-          <Select label="District" options={["Select", "District A", "District B"]} required />
-          <Select label="State" options={["Select", "Punjab", "Haryana", "Delhi"]} required />
+          <Input
+            label="Pincode"
+            placeholder="eg: 151201"
+            required
+            value={pincode}
+            onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          />
+          <Input
+            label="City"
+            placeholder="Enter city name"
+            required
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
+          <Select
+            label="District"
+            options={["Select", "District A", "District B"]}
+            required
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+          />
+          <Select
+            label="State"
+            options={["Select", "Punjab", "Haryana", "Delhi"]}
+            required
+            value={state}
+            onChange={(e) => setState(e.target.value)}
+          />
         </div>
 
       </div>
@@ -91,157 +438,295 @@ export default function AgentProfile() {
       {/* =============================== */}
       {/* CARD 3: DOCUMENT UPLOAD         */}
       {/* =============================== */}
-      <div className="bg-white shadow-sm rounded-xl p-6 mb-6">
+     <div className="bg-white shadow-sm rounded-xl p-6 mb-6">
 
-        <SectionTitle title="Document Upload for KYC" />
+  <SectionTitle title="Document Upload for KYC" />
 
-        {/* Marksheet & Passport */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  {/* Marksheet & Passport */}
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-          {/* Marksheet */}
-          <div className="border rounded-xl p-4">
-            <div className="flex items-start gap-3 mb-4">
-              <FileText size={22} className="text-gray-700" />
+    {/* Marksheet */}
+    <div className="border border-gray-300  rounded-xl p-4">
+      <div className="flex items-start gap-3 mb-4">
+        <FileText size={22} className="text-gray-700" />
 
-              <div>
-                <p className="font-medium text-gray-800 text-sm flex items-center gap-1">
-                  Marksheet <span className="text-red-500">*</span>
-                </p>
-                <p className="text-[11px] text-gray-500">
-                  IRDAI mandates that minimum SSC (10th) level of education is required to become a POSP.
-                </p>
-              </div>
-            </div>
-
-            <div className="relative w-full">
-              <input className="w-full border rounded-lg px-3 py-2 text-sm text-gray-700 pr-44"
-                placeholder="Marksheet Reg. No." />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-2">
-                <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
-                  Digi Locker
-                </button>
-                <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-                Upload Back <Upload size={14} />
-                <input type="file" className="hidden" onChange={e => setAadhaarBack(e.target.files[0])} />
-              </label>
-              </div>
-            </div>
-
-            {marksheet && <p className="text-xs text-green-600 mt-2">Uploaded: {marksheet.name}</p>}
-          </div>
-
-          {/* Passport Photo */}
-          <div className="border rounded-xl p-4 ">
-            <div className="flex items-center gap-2 mb-4">
-              <Camera size={18} className="text-gray-700" />
-              <p className="text-sm font-medium text-gray-700 flex gap-1">
-                Upload Passport size Photo <span className="text-red-500">*</span>
-              </p>
-              
-            </div>
-
-            <div className="flex justify-end">
-               <input className="w-full border rounded-lg px-3 py-2 text-sm text-gray-700 pr-44"
-                placeholder="Marksheet Reg. No." />
-              <label className="px-4 py-2 bg-[#2D1E63] text-white rounded-lg text-sm cursor-pointer flex gap-2">
-                Upload <Upload size={14} />
-                <input type="file" className="hidden" onChange={e => setPassportPhoto(e.target.files[0])} />
-              </label>
-            </div>
-
-            <div className="h-6"></div>
-            {passportPhoto && <p className="text-xs text-green-600">Uploaded: {passportPhoto.name}</p>}
-          </div>
-
+        <div>
+          <p className="font-medium text-gray-800 text-sm flex items-center gap-1">
+            Marksheet <span className="text-red-500">*</span>
+          </p>
+          <p className="text-[11px] text-gray-500">
+            IRDAI mandates that minimum SSC (10th) level of education is required to become a POSP.
+          </p>
         </div>
+      </div>
 
-        {/* Aadhaar + PAN */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+      <div className="relative w-full">
+        <input
+          className="w-full border border-gray-300  rounded-lg px-3 py-2 text-sm text-gray-700 pr-44"
+          placeholder="Marksheet Reg. No."
+          value={marksheetNo}
+          onChange={(e) => setMarksheetNo(e.target.value.replace(/\D/g, ""))}  // ONLY NUMBERS
+        />
 
-          {/* Aadhaar */}
-          <div className="border rounded-xl p-4">
+        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-2">
+          <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+            Digi Locker
+          </button>
 
-            <p className="font-medium text-gray-800 flex gap-2">
-              <IdCard size={18} /> Aadhaar Card <span className="text-red-500">*</span>
-            </p>
-            <p className="text-xs text-gray-500 mb-2">Upload both sides</p>
-
-            {/* Aadhaar Front */}
-            <div className="flex items-center border rounded-lg px-2 pr-3 mb-3 gap-2">
-              <input className="flex-1 px-2 py-2 text-sm text-gray-600"
-                placeholder="Enter Aadhaar No." />
-              <button className="px-3 py-1.5 bg-[#E5E0FF] text-[#2D1E63] text-xs rounded-lg">
-                Digi Locker
-              </button>
-              <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-                Upload Front <Upload size={14} />
-                <input type="file" className="hidden" onChange={e => setAadhaarFront(e.target.files[0])} />
-              </label>
-            </div>
-
-            {/* Aadhaar Back */}
-            <div className="flex items-center border rounded-lg px-2 pr-3 gap-2">
-              <input className="flex-1 px-2 py-2 text-sm text-gray-600"
-                placeholder="Enter Aadhaar No." />
-              <button className="px-3 py-1.5 bg-[#E5E0FF] text-[#2D1E63] text-xs rounded-lg">
-                Digi Locker
-              </button>
-              <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-                Upload Back <Upload size={14} />
-                <input type="file" className="hidden" onChange={e => setAadhaarBack(e.target.files[0])} />
-              </label>
-            </div>
-
-            {(aadhaarFront || aadhaarBack) && (
-              <p className="text-xs mt-2 text-green-600">
-                Uploaded:
-                {aadhaarFront?.name && ` Front: ${aadhaarFront.name}`}
-                {aadhaarBack?.name && ` | Back: ${aadhaarBack.name}`}
-              </p>
-            )}
-          </div>
-
-          {/* PAN Card */}
-          <div className="border rounded-xl p-4 text-gray-600">
-            <p className="font-medium text-gray-700 mb-2 flex gap-2">
-              <CreditCard size={16} /> PAN Card <span className="text-red-500">*</span>
-            </p>
-
-            <input className="w-full border rounded-lg px-3 py-2 text-sm mb-2"
-              placeholder="Name" />
-
-            <div className="flex items-center border rounded-lg px-2 pr-3 gap-2">
-              <input className="flex-1 px-2 py-2 text-sm outline-none"
-                placeholder="PAN No." />
-
-              <button className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg">
-                Digi Locker →
-              </button>
-
-              <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-                <Upload size={14} /> Upload
-                <input type="file" className="hidden" onChange={e => setPanCard(e.target.files[0])} />
-              </label>
-            </div>
-
-            {panCard && <p className="text-xs text-green-600 mt-2">Uploaded: {panCard.name}</p>}
-          </div>
-        </div>
-
-        {/* Additional Documents */}
-        <div className="border rounded-lg w-full flex justify-between px-4 py-3 mt-4 bg-white">
-          <div className="flex items-center gap-2">
-            <FolderIcon size={18} className="text-gray-600" />
-            <p className="text-sm text-gray-700">Additional Documents</p>
-          </div>
-
-          <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1">
+          <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
             Upload <Upload size={14} />
-            <input type="file" className="hidden" />
+            <input
+              type="file"
+              className="hidden"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={(e) => setMarksheet(e.target.files?.[0] || null)}
+            />
           </label>
         </div>
-
       </div>
+
+      {marksheet && <p className="text-xs text-green-600 mt-2">Uploaded: {marksheet.name}</p>}
+      {!marksheet && existingMarksheet && (
+        <div className="mt-2">
+          <a
+            href={existingMarksheet}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-white bg-[#2D1E63] px-3 py-1 rounded inline-block"
+          >
+            View
+          </a>
+        </div>
+      )}
+    </div>
+
+    {/* Passport Photo */}
+    <div className="border border-gray-300  rounded-xl p-4">
+      <div className="flex items-center gap-2 mb-4">
+        <Camera size={18} className="text-gray-700" />
+        <p className="text-sm font-medium text-gray-700 flex gap-1">
+          Upload Passport size Photo <span className="text-red-500">*</span>
+        </p>
+      </div>
+
+      <div className="flex justify-end">
+        <label className="px-4 py-2 bg-[#2D1E63] text-white rounded-lg text-sm cursor-pointer flex gap-2">
+          Upload <Upload size={14} />
+          <input
+            type="file"
+            className="hidden"
+            accept=".jpg,.jpeg,.png"
+            onChange={(e) => setPassportPhoto(e.target.files?.[0] || null)}
+          />
+        </label>
+      </div>
+
+      <div className="h-6"></div>
+      {passportPhoto && <p className="text-xs text-green-600">Uploaded: {passportPhoto.name}</p>}
+      {!passportPhoto && existingProfilePhoto && (
+        <div className="mt-1">
+          <a
+            href={existingProfilePhoto}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-white bg-[#2D1E63] px-3 py-1 rounded inline-block"
+          >
+            View
+          </a>
+        </div>
+      )}
+    </div>
+
+  </div>
+
+  {/* Aadhaar + PAN */}
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+
+    {/* Aadhaar */}
+    <div className="border border-gray-300 rounded-xl p-4">
+
+      <p className="font-medium text-gray-800 flex gap-2">
+        <IdCard size={18} /> Aadhaar Card <span className="text-red-500">*</span>
+      </p>
+      <p className="text-xs text-gray-500 mb-2">Upload both sides</p>
+
+      {/* Aadhaar Front */}
+      <div className="flex items-center border border-gray-300  rounded-lg px-2 pr-3 mb-3 gap-2">
+        <input
+          className="flex-1 px-2 py-2 text-sm text-gray-600"
+          placeholder="Enter Aadhaar No. (12 digits)"
+          value={aadhaarNumber}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, "").slice(0, 12); // ONLY DIGITS + MAX 12
+            setAadhaarNumber(value);
+            // Real-time validation
+            if (value.length > 0 && value.length < 12) {
+              setErrors((prev) => ({ ...prev, aadhaarNumber: 'Aadhaar must be exactly 12 digits.' }));
+            } else {
+              setErrors((prev) => ({ ...prev, aadhaarNumber: '' }));
+            }
+          }}
+          maxLength={12}
+        />
+
+        <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+          Digi Locker
+        </button>
+
+        <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+          Upload Front <Upload size={14} />
+          <input
+            type="file"
+            className="hidden"
+            accept=".pdf,.jpg,.jpeg,.png"
+            onChange={(e) => setAadhaarFront(e.target.files?.[0] || null)}
+          />
+        </label>
+      </div>
+
+      {/* Aadhaar Back */}
+      <div className="flex items-center border border-gray-300  rounded-lg px-2 pr-3 gap-2">
+        <input
+          className="flex-1 px-2 py-2 text-sm text-gray-600"
+          placeholder="Enter Aadhaar No. (12 digits)"
+          value={aadhaarNumber}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, "").slice(0, 12); // ONLY DIGITS + MAX 12
+            setAadhaarNumber(value);
+            // Real-time validation
+            if (value.length > 0 && value.length < 12) {
+              setErrors((prev) => ({ ...prev, aadhaarNumber: 'Aadhaar must be exactly 12 digits.' }));
+            } else {
+              setErrors((prev) => ({ ...prev, aadhaarNumber: '' }));
+            }
+          }}
+          maxLength={12}
+        />
+
+        <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+          Digi Locker
+        </button>
+
+        <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+          Upload Back <Upload size={14} />
+          <input
+            type="file"
+            className="hidden"
+            accept=".pdf,.jpg,.jpeg,.png"
+            onChange={(e) => setAadhaarBack(e.target.files?.[0] || null)}
+          />
+        </label>
+      </div>
+
+      {/* Error and character counter for Aadhaar */}
+      {errors.aadhaarNumber && (
+        <p className="text-xs text-red-500 mt-2">{errors.aadhaarNumber}</p>
+      )}
+      {!errors.aadhaarNumber && aadhaarNumber && (
+        <p className="text-xs text-gray-500 mt-2">
+          {aadhaarNumber.length}/12 digits
+        </p>
+      )}
+
+      {(aadhaarFront || aadhaarBack) && (
+        <p className="text-xs mt-2 text-green-600">
+          Uploaded:
+          {aadhaarFront?.name && ` Front: ${aadhaarFront.name}`}
+          {aadhaarBack?.name && ` | Back: ${aadhaarBack.name}`}
+        </p>
+      )}
+    </div>
+
+    {/* PAN Card */}
+    <div className="border border-gray-300 rounded-xl p-4 text-gray-600">
+      <p className="font-medium text-gray-700 mb-2 flex gap-2">
+        <CreditCard size={16} /> PAN Card <span className="text-red-500">*</span>
+      </p>
+
+      <input
+        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2"
+        placeholder="Name"
+        value={`${firstName} ${lastName}`.trim()}
+        onChange={(e) => {
+          const [first = "", ...rest] = e.target.value.split(" ");
+          setFirstName(first);
+          setLastName(rest.join(" "));
+        }}
+      />
+
+      <div className="flex items-center border border-gray-300  rounded-lg px-2 pr-3 gap-2">
+        <input
+          className="flex-1 px-2 py-2 text-sm outline-none"
+          placeholder="PAN No. (e.g., ABCDE1234F)"
+          value={panNumber}
+          onChange={(e) => {
+            const value = e.target.value
+              .toUpperCase()                // convert to uppercase
+              .replace(/[^A-Z0-9]/g, "")     // ALPHABETS + NUMBERS ONLY
+              .slice(0, 10);                 // PAN max 10 chars
+            setPanNumber(value);
+
+            // Real-time validation: 5 letters + 4 digits + 1 letter
+            if (value.length > 0 && value.length < 10) {
+              setErrors((prev) => ({ ...prev, panNumber: 'PAN number should be 10 characters.' }));
+            } else if (value.length === 10 && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value)) {
+              setErrors((prev) => ({ ...prev, panNumber: 'Invalid PAN format (e.g., ABCDE1234F).' }));
+            } else {
+              setErrors((prev) => ({ ...prev, panNumber: '' }));
+            }
+          }}
+          maxLength={10}
+        />
+
+        <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+          Digi Locker →
+        </button>
+
+        <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+          <Upload size={14} /> Upload
+          <input
+            type="file"
+            className="hidden"
+            accept=".pdf,.jpg,.jpeg,.png"
+            onChange={(e) => setPanCard(e.target.files?.[0] || null)}
+          />
+        </label>
+      </div>
+
+      {/* Error and character counter for PAN */}
+      {errors.panNumber && (
+        <p className="text-xs text-red-500 mt-2">{errors.panNumber}</p>
+      )}
+      {!errors.panNumber && panNumber && (
+        <p className="text-xs text-gray-500 mt-2">
+          {panNumber.length}/10 characters (Format: 5 letters + 4 digits + 1 letter)
+        </p>
+      )}
+
+      {panCard && <p className="text-xs text-green-600 mt-2">Uploaded: {panCard.name}</p>}
+    </div>
+  </div>
+
+  {/* Additional Documents */}
+  <div className="border rounded-lg w-full flex justify-between px-4 py-3 mt-4 bg-white">
+    <div className="flex items-center gap-2">
+      <FolderIcon size={18} className="text-gray-600" />
+      <p className="text-sm text-gray-700">Additional Documents</p>
+    </div>
+
+    <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1">
+      Upload <Upload size={14} />
+      <input
+        type="file"
+        className="hidden"
+        accept=".pdf,.jpg,.jpeg,.png"
+        onChange={(e) => setAdditionalDoc(e.target.files?.[0] || null)}
+      />
+    </label>
+  </div>
+
+</div>
+
 
       {/* =============================== */}
       {/* CARD 4: BANK DETAILS + REFERRED */}
@@ -260,16 +745,26 @@ export default function AgentProfile() {
                   <Building2 size={20} className="text-gray-700" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-800">Bank Name</p>
-                  <p className="text-sm text-gray-500">Account Number</p>
+                  <p className="font-medium text-gray-800">
+                    {profileData?.bankName || "Bank Name"} <span className="text-red-500">*</span>
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    {profileData?.accountNumber
+                      ? `XXXXX${profileData.accountNumber.slice(-4)}`
+                      : "Account Number"}
+                  </p>
                 </div>
               </div>
 
               <button
-                onClick={() => router.push("/add-bank-details")}
+                onClick={() => router.push(
+                  profileData?.bankName && profileData?.accountNumber
+                    ? "/add-bank-details?edit=true"
+                    : "/add-bank-details"
+                )}
                 className="px-4 py-1 bg-[#EAE6FF] text-[#5A4AE3] text-sm rounded-full"
               >
-                Add
+                {profileData?.bankName && profileData?.accountNumber ? "Edit" : "Add"}
               </button>
             </div>
           </div>
@@ -281,18 +776,21 @@ export default function AgentProfile() {
               <span className="text-xs text-gray-400">T&C</span>
             </div>
 
-            <div className="bg-gray-50 border rounded-xl p-5 flex justify-between mt-1">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-                  <User size={20} className="text-gray-700" />
+              <div className="bg-gray-50 border rounded-xl p-5 flex justify-between mt-1">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                    <User size={20} className="text-gray-700" />
+                  </div>
+                  <p className="text-sm font-medium text-gray-800">
+                    {referredByTemp}{" "}
+                    {referredById && (
+                      <span className="text-[#9A9A6A]">({referredById})</span>
+                    )}
+                  </p>
                 </div>
-                <p className="text-sm font-medium text-gray-800">
-                  John Doe <span className="text-[#9A9A6A]">(584457)</span>
-                </p>
-              </div>
 
-              <button className="px-4 py-1 bg-gray-200 text-gray-600 text-sm rounded-full">
-                Share
+                <button className="px-4 py-1 bg-gray-200 text-gray-600 text-sm rounded-full">
+                  Share
               </button>
             </div>
           </div>
@@ -306,10 +804,13 @@ export default function AgentProfile() {
       {/* =============================== */}
       <div className="w-full flex justify-center mt-8">
         <button
-          onClick={() => router.push("/verification-details")}
-          className="bg-[#2D1E63] text-white px-6 py-3 rounded-lg text-sm flex items-center gap-2"
+          onClick={handleSubmitProfile}
+          className="bg-[#2D1E63] text-white px-6 py-3 rounded-lg text-sm flex items-center gap-2 disabled:opacity-60"
+          disabled={isSaving || isUploading || isPatchUploading}
         >
-          Submit Documents →
+          {isSaving || isUploading || isPatchUploading
+            ? "Submitting..."
+            : "Submit Documents →"}
         </button>
       </div>
     </div>
@@ -325,11 +826,45 @@ const InfoBlock = ({ label, value }) => (
   </div>
 );
 
+const EmailInfoBlock = ({ label, value }) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+
+  // Extract the first part of email before @
+  const truncatedEmail = value && value.includes('@')
+    ? value.split('@')[0] + '...'
+    : value;
+
+  return (
+    <div>
+      <p className="text-sm text-gray-500">{label}</p>
+      <div className="relative">
+        <div
+          className="font-medium text-gray-800"
+          onMouseEnter={() => setShowTooltip(true)}
+          onMouseLeave={() => setShowTooltip(false)}
+        >
+          {truncatedEmail}
+        </div>
+
+        {/* Tooltip - appears below */}
+        {showTooltip && (
+          <div className="absolute z-10 bg-gray-800 text-white text-xs rounded py-1 px-2 top-full left-0 mt-1 whitespace-nowrap">
+            {value}
+            <div className="absolute bottom-full left-4 -mb-1">
+              <div className="border-4 border-transparent border-b-gray-800"></div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const SectionTitle = ({ title }) => (
   <h3 className="text-md text-gray-800 font-semibold mb-3">{title}</h3>
 );
 
-const Input = ({ label, placeholder, required }) => (
+const Input = ({ label, placeholder, required, value, onChange }) => (
   <div>
     <label className="text-sm text-gray-600">
       {label} {required && <span className="text-red-500">*</span>}
@@ -337,18 +872,26 @@ const Input = ({ label, placeholder, required }) => (
     <input
       className="w-full mt-1 border rounded-lg px-3 py-2 text-sm"
       placeholder={placeholder}
+      value={value}
+      onChange={onChange}
     />
   </div>
 );
 
-const Select = ({ label, options, required }) => (
+const Select = ({ label, options, required, value, onChange }) => (
   <div>
     <label className="text-sm text-gray-600">
       {label} {required && <span className="text-red-500">*</span>}
     </label>
-    <select className="w-full mt-1 border rounded-lg px-3 py-2 text-sm">
+    <select
+      className="w-full mt-1 border rounded-lg px-3 py-2 text-sm"
+      value={value}
+      onChange={onChange}
+    >
       {options.map((o, i) => (
-        <option key={i}>{o}</option>
+        <option key={i} value={o}>
+          {o}
+        </option>
       ))}
     </select>
   </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import AuthLayout from '../../../components/layouts/AuthLayout';
 import { useSignupMutation } from '../../../redux/api/authApi';
@@ -12,6 +12,8 @@ import toast from "react-hot-toast";
 
 const Signup = () => {
   const router = useRouter();
+  const isRequestInProgress = useRef(false);
+  const lastRequestTime = useRef(0);
 
   const [formData, setFormData] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -37,6 +39,7 @@ const Signup = () => {
   const [formError, setFormError] = useState('');
   const [signup, { isLoading, error }] = useSignupMutation();
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -63,9 +66,30 @@ const Signup = () => {
 
  const handleSubmit = async (e) => {
   e.preventDefault();
+  e.stopPropagation();
+
+  const now = Date.now();
+  const timeSinceLastRequest = now - lastRequestTime.current;
+
+  // Prevent duplicate submissions within 3 seconds
+  if (timeSinceLastRequest < 3000) {
+    console.log(`Duplicate request blocked. Last request was ${timeSinceLastRequest}ms ago`);
+    return;
+  }
 
   const isValid = validateForm();
   if (!isValid) return;
+
+  // Prevent duplicate submissions using both state and ref
+  if (isSubmitting || isRequestInProgress.current) {
+    console.log("Request already in progress, ignoring duplicate submission");
+    return;
+  }
+
+  console.log("Sending OTP request...");
+  setIsSubmitting(true);
+  isRequestInProgress.current = true;
+  lastRequestTime.current = now;
 
   try {
     const payload = {
@@ -100,6 +124,8 @@ const Signup = () => {
 
     console.error("Signup failed:", errorMessage);
     toast.error(errorMessage);
+    setIsSubmitting(false);
+    isRequestInProgress.current = false;
   }
 };
 
@@ -228,17 +254,17 @@ const Signup = () => {
 
           <button
             type="submit"
-            disabled={isLoading}
-            className={`w-full bg-blue-900 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            disabled={isLoading || isSubmitting}
+            className={`w-full bg-blue-900 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300 ${(isLoading || isSubmitting) ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
-            {isLoading ? 'Sending OTP...' : 'Get OTP'}
+            {(isLoading || isSubmitting) ? 'Sending OTP...' : 'Get OTP'}
           </button>
         </form>
 
         <div className="mt-6 text-center">
           <span className="text-gray-600">Already a member?</span>{' '}
           <span
-            onClick={() => router.push('/agent/login')}
+            onClick={() => router.push('/')}
             className="text-blue-900 hover:underline cursor-pointer"
           >
             Login

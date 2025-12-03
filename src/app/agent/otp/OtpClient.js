@@ -77,23 +77,23 @@ const OtpClient = () => {
       <div className="w-full md:w-1/2 flex items-center justify-center">
         <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-sm">
           <h1 className="text-2xl font-semibold text-gray-800 mb-4">
-            Verify your mobile number
+            Verify your Email
           </h1>
 
           <p className="text-gray-600 mb-6">
-            We've sent an OTP to {mobile}{' '}
-            <a
+            We've sent an OTP registered email address {" "}
+            {/* <a
               onClick={() => router.push('/agent/signup')}
               className="text-blue-600 hover:text-blue-800 cursor-pointer"
             >
               Change number
-            </a>
+            </a> */}
           </p>
 
           {/* ✅ Display OTP from backend for testing */}
           {serverOtp ? (
             <div className="mb-2 text-green-600 text-sm font-semibold">
-              (Enter OTP: {serverOtp})
+              {/* (Enter OTP: {serverOtp}) */}
             </div>
           ) : (
             <div className="mb-2 text-gray-400 text-sm italic">
