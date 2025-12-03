@@ -22,7 +22,6 @@ export default function BankDetailsPage() {
 
   // Check if we're in edit mode (query parameter)
   const [isEditMode, setIsEditMode] = useState(false);
-
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -90,8 +89,8 @@ export default function BankDetailsPage() {
         break;
 
       case "chequeNumber":
-        // Only allow alphanumeric
-        if (value === "" || /^[a-zA-Z0-9]*$/.test(value)) {
+        // Only allow digits (integers only)
+        if (value === "" || /^\d*$/.test(value)) {
           setForm((prev) => ({ ...prev, [name]: value }));
         }
         break;
@@ -105,29 +104,18 @@ export default function BankDetailsPage() {
   };
 
   // FILE UPLOAD
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Validate file type - only PDF
-      const validTypes = ['application/pdf'];
-      if (!validTypes.includes(file.type)) {
-        setErrors((prev) => ({ ...prev, file: "Only PDF files are allowed." }));
-        return;
-      }
+const handleFileUpload = (e) => {
+  const file = e.target.files[0];
 
-      // Validate file size - max 10MB
-      const maxSize = 10 * 1024 * 1024; // 10MB in bytes
-      if (file.size > maxSize) {
-        setErrors((prev) => ({ ...prev, file: "File size should not exceed 10MB." }));
-        return;
-      }
+  if (file) {
+    // ❌ removed PDF restriction
+    // ❌ removed 10 MB validation
 
-      setUploadedFile(file);
-      setUploadedFileName(file.name);
-      setErrors((prev) => ({ ...prev, file: "" })); // clear file error
-    }
-  };
-
+    setUploadedFile(file);
+    setUploadedFileName(file.name);
+    setErrors((prev) => ({ ...prev, file: "" })); // clear error
+  }
+};
   const removeFile = () => {
     setUploadedFile(null);
     setUploadedFileName(null);

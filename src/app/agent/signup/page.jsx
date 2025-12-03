@@ -40,6 +40,32 @@ const Signup = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // Real-time validation for firstName and lastName - only alphabets and spaces
+    if (name === 'firstName' || name === 'lastName') {
+      // Only allow alphabets and spaces (no digits or special characters)
+      if (value === '' || /^[a-zA-Z\s]*$/.test(value)) {
+        setFormData((prev) => ({
+          ...prev,
+          [name]: value,
+        }));
+        // Clear error for this field
+        setErrors((prev) => ({ ...prev, [name]: '' }));
+      }
+      return; // Don't process further if it's firstName/lastName
+    }
+
+    // Convert email to lowercase
+    if (name === 'email') {
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value.toLowerCase(),
+      }));
+      setFormError('');
+      return;
+    }
+
+    // Default case for other fields
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -51,11 +77,30 @@ const Signup = () => {
     const newErrors = {};
     const { firstName, lastName, mobile, referredByRmName } = formData;
 
-    if (!firstName.trim()) newErrors.firstName = 'First name is required';
-    if (!firstName.trim()) newErrors.firstName = 'First name is required';
-    if (!lastName.trim()) newErrors.lastName = 'Last name is required';
-    if (!mobile.trim()) newErrors.mobile = 'mobile number is required';
-    else if (!/^\d{10}$/.test(mobile)) newErrors.mobile = 'mobile number must be 10 digits';
+    // First Name validation
+    if (!firstName.trim()) {
+      newErrors.firstName = 'First name is required';
+    } else if (!/^[a-zA-Z\s]+$/.test(firstName.trim())) {
+      newErrors.firstName = 'First name should contain only alphabets';
+    } else if (firstName.trim().length < 2) {
+      newErrors.firstName = 'First name should be at least 2 characters';
+    }
+
+    // Last Name validation
+    if (!lastName.trim()) {
+      newErrors.lastName = 'Last name is required';
+    } else if (!/^[a-zA-Z\s]+$/.test(lastName.trim())) {
+      newErrors.lastName = 'Last name should contain only alphabets';
+    } else if (lastName.trim().length < 2) {
+      newErrors.lastName = 'Last name should be at least 2 characters';
+    }
+
+    // Mobile validation
+    if (!mobile.trim()) {
+      newErrors.mobile = 'Mobile number is required';
+    } else if (!/^\d{10}$/.test(mobile)) {
+      newErrors.mobile = 'Mobile number must be 10 digits';
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
