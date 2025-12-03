@@ -401,7 +401,7 @@ export default function PolicyOverview() {
               </div>
               <div className="flex justify-between">
                 <p className="text-xs text-gray-500">Address</p>
-                <p className="text-sm text-gray-900">{customerInfo.address}</p>
+                <p className="text-sm text-gray-900 whitespace-pre-line text-right">{customerInfo.address}</p>
               </div>
             </div>
 

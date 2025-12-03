@@ -21,6 +21,8 @@ const SellCategoriesComp = () => {
         { label: 'Health', icon: '/categories/health.png',route:"/motor" },
         { label: 'Personal Accidental', icon: '/categories/personal.png',route:"/motor" },
         { label: 'Group', icon: '/categories/group.png',route:"/motor" },
+        { label: 'Travel', icon: '/categories/group.png',route:"/motor" },
+
       ],
     },
     {

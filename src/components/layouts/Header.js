@@ -14,12 +14,29 @@ import addCircle from '../../../public/icons/addCircle.png'
 
 const Header = ({ sellFunc }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [showSellButton, setShowSellButton] = useState(false);
   const dropdownRef = useRef(null);
   const router = useRouter();
   const pathname = usePathname();
   const dispatch = useDispatch();
 
   const { data: profileData, isLoading } = useGetProfileAgentQuery();
+
+  // Check if user has visited agent dashboard
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const hasVisitedDashboard = localStorage.getItem('hasVisitedAgentDashboard');
+      if (hasVisitedDashboard === 'true') {
+        setShowSellButton(true);
+      }
+
+      // If currently on agent dashboard, set the flag
+      if (pathname === '/agent') {
+        localStorage.setItem('hasVisitedAgentDashboard', 'true');
+        setShowSellButton(true);
+      }
+    }
+  }, [pathname]);
 
   const handleClickOutside = (event) => {
     if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -36,6 +53,7 @@ const Header = ({ sellFunc }) => {
   const handleLogout = () => {
     try {
       Cookies.remove("authToken"); // clear cookie
+      localStorage.removeItem('hasVisitedAgentDashboard'); // clear dashboard visit flag
       dispatch(agentApi.util.resetApiState());
       dispatch(profileApi.util.resetApiState());
     } catch (err) {
@@ -61,7 +79,7 @@ const Header = ({ sellFunc }) => {
         </div>
 
         {/* Search Bar */}
-        {/* <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white w-full max-w-sm">
+        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white w-full max-w-sm">
           <div className="flex items-center px-3 text-gray-400">
             <FiSearch size={18} />
           </div>
@@ -70,22 +88,27 @@ const Header = ({ sellFunc }) => {
             placeholder="Search for anything"
             className="flex-1 px-2 py-2.5 text-sm outline-none text-gray-700 placeholder-gray-400"
           />
-        </div> */}
+        </div>
 
         {/* Right Side - Sell Button, Notification, Profile */}
         <div className="flex items-center gap-4">
-          {/* Sell Button */}
-          <button className="flex items-center gap-2 bg-[#FF6B35] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#e55a2b] transition whitespace-nowrap">
-            <span className="text-lg">
-              <Image
-                src={addCircle}
-                alt="Sign up illustration"
-                className="w-[15px] h-[15px] object-contain"
+          {/* Sell Button - Show only after visiting agent dashboard */}
+          {showSellButton && profileData && (
+            <button
+              onClick={() => router.push('/agent/sell-categories')}
+              className="flex items-center gap-2 bg-[#FF6B35] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#e55a2b] transition whitespace-nowrap"
+            >
+              <span className="text-lg">
+                <Image
+                  src={addCircle}
+                  alt="Sign up illustration"
+                  className="w-[15px] h-[15px] object-contain"
 
-              />
-            </span>
-            Sell
-          </button>
+                />
+              </span>
+              Sell
+            </button>
+          )}
 
           {/* Notification Icon */}
           <div className="relative cursor-pointer">

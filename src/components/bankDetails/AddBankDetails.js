@@ -13,8 +13,8 @@ import { useGetProfileAgentQuery } from "../../redux/api/profileApi";
 
 export default function BankDetailsPage() {
   const router = useRouter();
-  const { data: bankData } = useGetBankDetailsQuery();
-  const { data: profileData } = useGetProfileAgentQuery();
+  const { data: bankData, refetch: refetchBankData } = useGetBankDetailsQuery();
+  const { data: profileData, refetch: refetchProfileData } = useGetProfileAgentQuery();
   const [submitBank, { isLoading: isSubmitting }] = useSubmitBankDetailsMutation();
   const [updateBank, { isLoading: isUpdating }] = useUpdateBankDetailsMutation();
   const existingBankDoc = bankData?.bankDocument || profileData?.bankDocument;
@@ -73,6 +73,12 @@ export default function BankDetailsPage() {
         break;
 
       case "accountNumber":
+        // Only allow digits, max 18 characters
+        if (value === "" || (/^\d*$/.test(value) && value.length <= 18)) {
+          setForm((prev) => ({ ...prev, [name]: value, reAccountNumber: value }));
+        }
+        break;
+
       case "reAccountNumber":
         // Only allow digits, max 18 characters
         if (value === "" || (/^\d*$/.test(value) && value.length <= 18)) {
@@ -220,6 +226,9 @@ const handleFileUpload = (e) => {
         await submitBank(fd).unwrap();
       }
 
+      // Refetch the data to get the latest updated information
+      await Promise.all([refetchBankData(), refetchProfileData()]);
+
       router.push("/agent-profile");
     } catch (err) {
       console.error("Bank details submission failed", err);
@@ -260,9 +269,9 @@ const handleFileUpload = (e) => {
           <div className="mt-6 mb-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-medium text-gray-700">Current Bank Details</h3>
-              <span className="text-xs text-gray-500">
+              {/* <span className="text-xs text-gray-500">
                 Last Modified: {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-              </span>
+              </span> */}
             </div>
 
             {/* Bank Cards Grid */}
@@ -285,7 +294,7 @@ const handleFileUpload = (e) => {
               </div>
 
               {/* Add more bank cards if needed */}
-              <div className="border border-gray-200 rounded-lg p-4 flex items-center gap-3 opacity-50">
+              {/* <div className="border border-gray-200 rounded-lg p-4 flex items-center gap-3 opacity-50">
                 <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
                   <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -294,10 +303,10 @@ const handleFileUpload = (e) => {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-800 truncate">ICICI Bank</p>
                   <p className="text-xs text-gray-500">Account ending in XXXXX6298</p>
-                </div>
-              </div>
+                </div> */}
+              {/* </div> */}
 
-              <div className="border border-gray-200 rounded-lg p-4 flex items-center gap-3 opacity-50">
+              {/* <div className="border border-gray-200 rounded-lg p-4 flex items-center gap-3 opacity-50">
                 <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
                   <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -307,7 +316,7 @@ const handleFileUpload = (e) => {
                   <p className="text-sm font-semibold text-gray-800 truncate">HDFC Bank</p>
                   <p className="text-xs text-gray-500">Account ending in XXXXX6298</p>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         )}

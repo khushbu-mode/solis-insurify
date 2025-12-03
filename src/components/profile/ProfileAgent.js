@@ -366,12 +366,12 @@ export default function AgentProfile() {
           <InfoBlock label="Mobile No." value={mobile} />
           <EmailInfoBlock label="Email" value={displayEmail} />
 
-          <div className="flex items-center gap-1">
-            <div>
-              <p className="text-[13px] text-[#6B7280] mb-1">Manager Name</p>
-              <p className="text-[14px] text-[#6B7280]">{manager}</p>
+          <div>
+            <div className="flex items-center gap-1 mb-1">
+              <p className="text-[13px] text-[#6B7280]">Manager Name</p>
+              <Info size={18} className="text-gray-400 cursor-help" />
             </div>
-            <Info size={18} className="text-gray-400 mt-4 cursor-help" />
+            <p className="text-[14px] text-[#6B7280]">{manager}</p>
           </div>
 
           <InfoBlock label="Referred By" value={referredBy} />
@@ -485,17 +485,26 @@ export default function AgentProfile() {
         </div>
       </div>
 
-      {marksheet && <p className="text-xs text-green-600 mt-2">Uploaded: {marksheet.name}</p>}
-      {!marksheet && existingMarksheet && (
-        <div className="mt-2">
-          <a
-            href={existingMarksheet}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs text-white bg-[#2D1E63] px-3 py-1 rounded inline-block"
+      {/* Show uploaded file with remove option - ONLY for newly uploaded files */}
+      {marksheet && (
+        <div className="mt-3 flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
+          <span
+            className="text-xs text-gray-700 flex-1 truncate"
+            title={marksheet.name}
+            onClick={() => window.open(URL.createObjectURL(marksheet), '_blank')}
           >
-            View
-          </a>
+            {marksheet.name.length > 15 ? `${marksheet.name.substring(0, 15)}...` : marksheet.name}
+          </span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setMarksheet(null);
+            }}
+            className="text-gray-500 hover:text-red-500 text-xs font-bold flex-shrink-0"
+            title="Remove file"
+          >
+            ✕
+          </button>
         </div>
       )}
     </div>
@@ -521,18 +530,26 @@ export default function AgentProfile() {
         </label>
       </div>
 
-      <div className="h-6"></div>
-      {passportPhoto && <p className="text-xs text-green-600">Uploaded: {passportPhoto.name}</p>}
-      {!passportPhoto && existingProfilePhoto && (
-        <div className="mt-1">
-          <a
-            href={existingProfilePhoto}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs text-white bg-[#2D1E63] px-3 py-1 rounded inline-block"
+      {/* Show uploaded file with remove option - ONLY for newly uploaded files */}
+      {passportPhoto && (
+        <div className="mt-3 flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
+          <span
+            className="text-xs text-gray-700 flex-1 truncate"
+            title={passportPhoto.name}
+            onClick={() => window.open(URL.createObjectURL(passportPhoto), '_blank')}
           >
-            View
-          </a>
+            {passportPhoto.name.length > 15 ? `${passportPhoto.name.substring(0, 15)}...` : passportPhoto.name}
+          </span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setPassportPhoto(null);
+            }}
+            className="text-gray-500 hover:text-red-500 text-xs font-bold flex-shrink-0"
+            title="Remove file"
+          >
+            ✕
+          </button>
         </div>
       )}
     </div>

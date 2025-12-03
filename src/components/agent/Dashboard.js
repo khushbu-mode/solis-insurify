@@ -131,7 +131,7 @@ const Dashboard = () => {
 
             <div className='flex justify-between'>
                 <div className='flex items-center gap-3'>
-                    <h2 className="text-lg font-semibold text-gray-700">Current Month Overview</h2>
+                    <h2 className="text-lg font-semibold text-[#3D3D3D]">Current Month Overview</h2>
 
                     <span className="px-4 py-1 rounded-full text-xs font-medium bg-[#E8EAFF] text-[#4F46E5]">
                         Premium = In INR
