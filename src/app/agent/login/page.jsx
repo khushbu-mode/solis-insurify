@@ -11,7 +11,7 @@ import BlueButton from "../../../components/custom/BlueButton";
 import LoginImage from "../../../../public/images/loginimg.png";
 
 const Login = () => {
-  const [mobileno, setmobileno] = useState("");
+  const [email, setEmail] = useState("");
   const router = useRouter();
   const dispatch = useDispatch();
 
@@ -20,20 +20,20 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!mobileno || mobileno.length !== 10) {
-      alert("Please enter a valid 10-digit mobile number");
+    if (!email || !email.includes("@")) {
+      alert("Please enter a valid email address");
       return;
     }
 
     try {
-      const result = await login({ mobile: mobileno }).unwrap();
+      const result = await login({ email }).unwrap();
 
       // OTP will NOT show on the screen — only in console
       console.log("OTP from backend:", result?.otp);
 
       // Redirect to verify page
-      const encoded = btoa(mobileno);
-      router.push(`/agent/verify-otp?mobile=${encoded}&pgFrom=login`);
+      const encoded = btoa(email);
+      router.push(`/agent/verify-otp?email=${encoded}&pgFrom=login`);
 
     } catch (err) {
       console.error("Login failed:", err);
@@ -58,32 +58,23 @@ const Login = () => {
           <h2 className="text-2xl font-semibold mb-6 text-gray-700">Login</h2>
 
           <div className="mb-4 text-gray-700">
-            <label htmlFor="mobile" className="block text-sm font-medium mb-1">
+            <label htmlFor="email" className="block text-sm font-medium mb-1">
               Enter Email ID<span className="text-red-500">*</span>
             </label>
 
-            <div className="flex items-center">
-              <span className="px-3 py-2 bg-gray-100 border border-r-0 border-gray-300 rounded-l-md text-gray-700 text-sm">
-                +91
-              </span>
-
-              <input
-                type="tel"
-                id="mobile"
-                name="mobile"
-                placeholder="00000 00000"
-                value={mobileno}
-                onChange={(e) => {
-                  const onlyDigits = e.target.value.replace(/\D/g, "").slice(0, 10);
-                  setmobileno(onlyDigits);
-                }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-r-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="example@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
           </div>
 
           {/* SUBMIT BUTTON */}
-          <BlueButton onClickFn={handleSubmit} isDisabled={!mobileno} text={"Get OTP"} />
+          <BlueButton onClickFn={handleSubmit} isDisabled={!email} text={"Get OTP"} />
 
           {/* ERROR MESSAGE */}
           {error && (
