@@ -91,8 +91,8 @@ const Login = () => {
                 Enter Email ID<span className="text-red-500">*</span>
               </label>
 
-              <div className="flex items-center">
-                <span className="px-3 py-2 bg-gray-100 border border-r-0 border-gray-300 rounded-l-md text-gray-700 text-sm">
+              <div className="flex items-center border border-gray-300 rounded-md overflow-hidden hover:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
+                <span className="px-3 py-2 bg-gray-100 text-gray-700 text-sm border-r border-gray-300">
                   +91
                 </span>
 
@@ -106,7 +106,7 @@ const Login = () => {
                     const onlyDigits = e.target.value.replace(/\D/g, "").slice(0, 10);
                     setmobileno(onlyDigits);
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-r-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border-0 focus:outline-none"
                 />
               </div>
             </div>

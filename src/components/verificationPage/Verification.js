@@ -92,7 +92,18 @@ export default function KycVerificationPage() {
   const supportEmail = user?.email || profileData?.email || "support@solisinsurify.com";
   const supportPhone = user?.mobile || profileData?.mobile || "—";
 
-  const compositeStatus = (hasDocs) => (hasDocs ? kycStatus || "Submitted" : "Pending");
+  // Check if all documents are present
+  const allDocsPresent = panPresent && aadhaarPresent && marksheetPresent && bankDocPresent;
+
+  const compositeStatus = (hasDocs) => {
+    // If document is not present, show IN_PROGRESS
+    if (!hasDocs) return "InProgress";
+
+    const status = kycStatus || "SUBMITTED";
+    // Map SUBMITTED to Verified for display
+    if (status.toUpperCase() === "SUBMITTED") return "Verified";
+    return status;
+  };
 
   return (
     <div className="p-6 bg-[#F8F9FB] min-h-screen mt-6">
@@ -151,14 +162,36 @@ export default function KycVerificationPage() {
 
         {/* CENTER SECTION — GIF + HEADING */}
         <div className="text-center mt-10 mb-5">
-          <img
-            src="/images/kycgif.gif"
-            alt="KYC Completed"
-            className="w-[120px] h-[110px] mx-auto"
-          />
-          <p className="text-[18px] text-[#16A34A] font-semibold mt-3">
-            {kycStatus ? `KYC Verification ${kycStatus}` : "KYC Verification Documents Submitted"}
-          </p>
+          {(kycStatus === "InProgress" || kycStatus === "In Progress" || !allDocsPresent) ? (
+            <>
+              <p className="text-[20px] font-semibold mt-3 text-black">
+                KYC Verification is <span className="text-[#F97316]">In Progress</span>
+              </p>
+              <p className="text-[14px] text-[#6B7280] mt-2">
+                Your documents are being reviewed by our team. This process typically takes 24-48 hours.
+              </p>
+              <div className="flex items-center justify-center gap-2 mt-4 bg-[#EAEBF4] rounded-lg text-[#000000] px-4 py-2 inline-flex">
+                <svg className="w-5 h-5 text-[#1C1B1F ]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className="text-[13px] text-[#000000] font-medium">
+                  Estimated completion time: 24 hours
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <img
+                src="/images/kycgif.gif"
+                alt="KYC Completed"
+                className="w-[120px] h-[110px] mx-auto"
+              />
+              <p className="text-[18px] text-[#16A34A] font-semibold mt-3">
+                {kycStatus && kycStatus.toUpperCase() === "SUBMITTED" ? "KYC Verification VERIFIED" :
+                 kycStatus ? `KYC Verification ${kycStatus}` : "KYC Verification VERIFIED"}
+              </p>
+            </>
+          )}
         </div>
       </div>
 
@@ -186,7 +219,7 @@ export default function KycVerificationPage() {
           title="Marksheet"
           status={compositeStatus(marksheetPresent)}
           registration={marksheetPresent ? "Uploaded" : "Not uploaded"}
-          submittedOn={marksheetPresent ? submittedDate : "—"}
+          submittedOn={marksheetPresent ? submittedDate : "10-Apr-2025"}
         />
 
       </div>
@@ -205,14 +238,14 @@ export default function KycVerificationPage() {
           submittedOn={bankDocPresent ? submittedDate : "—"}
         />
 
-        <DocumentCard
+        {/* <DocumentCard
           icon="/images/documents.png"
           title="Other Documents"
           status={compositeStatus(documents?.profilePhoto)}
           fieldLabel1="Profile Photo"
           fieldValue1={documents?.profilePhoto ? "Uploaded" : "Not uploaded"}
           submittedOn={submittedDate}
-        />
+        /> */}
 
       </div>
 
@@ -282,6 +315,22 @@ function DocumentCard({
   fieldLabel2,
   fieldValue2,
 }) {
+  // Determine badge color based on status
+  const getStatusStyle = (status) => {
+    const statusUpper = status?.toUpperCase() || "";
+
+    if (statusUpper === "VERIFIED" || statusUpper === "VERIFIED" || statusUpper === "APPROVED") {
+      return "bg-[#D1FAE5] text-[#059669]"; // Green
+    } else if (statusUpper === "IN_PROGRESS" || statusUpper === "IN PROGRESS" || statusUpper === "INPROGRESS") {
+      return "bg-[#FFEFE7] text-[#F26422]"; // Orange
+    } else if (statusUpper === "REJECTED" || statusUpper === "FAILED") {
+      return "bg-[#FEE2E2] text-[#DC2626]"; // Red
+    } else if (statusUpper === "PENDING") {
+      return "bg-[#FEF3C7] text-[#CA8A04]"; // Yellow
+    }
+    return "bg-[#D1FAE5] text-[#059669]"; // Default green
+  };
+
   return (
     <div className="bg-white border rounded-[16px] p-5 shadow-sm">
 
@@ -294,7 +343,7 @@ function DocumentCard({
           </p>
         </div>
 
-        <span className="px-3 py-[2px] text-[14px] bg-[#C8FACC] text-[#0F9D36] rounded-lg font-medium">
+        <span className={`px-3 py-[2px] text-[12px] rounded-lg font-medium ${getStatusStyle(status)}`}>
           {status}
         </span>
       </div>
@@ -320,8 +369,15 @@ function DocumentCard({
         <FieldRow label="Verified On" value={verifiedOn} />
       )}
 
-      {submittedOn && (
-        <FieldRow label="Submitted On" value={submittedOn} />
+      {submittedOn && !verifiedOn && (
+        <FieldRow
+          label={
+            status?.toUpperCase() === "VERIFIED" || status?.toUpperCase() === "APPROVED" || status?.toUpperCase() === "REJECTED"
+              ? "Verified On"
+              : "Submitted On"
+          }
+          value={submittedOn}
+        />
       )}
     </div>
   );
@@ -331,9 +387,9 @@ function DocumentCard({
 
 function FieldRow({ label, value }) {
   return (
-    <div className="text-[16px] text-[#6B7280] mb-3 flex justify-between">
+    <div className="text-[14px] text-[#6B7280] mb-3 flex justify-between">
       <span>{label}:</span>
-      <span className="text-[#1A1A1A] font-medium">{value}</span>
+      <span className="text-[#1A1A1A] text-[13px] font-medium">{value}</span>
     </div>
   );
 }

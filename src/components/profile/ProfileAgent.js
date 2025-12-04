@@ -149,39 +149,50 @@ export default function AgentProfile() {
     }
 
     // 3️⃣ Aadhaar validation - exactly 12 digits
-    if (aadhaarNumber) {
-      const plainAadhaar = aadhaarNumber.replace(/\D/g, '');
-      if (plainAadhaar.length !== 12) {
-        validationErrors.aadhaarNumber = 'Aadhaar number must be exactly 12 digits.';
-        toast.error('Invalid Aadhaar Number — must be exactly 12 digits');
-        setErrors(validationErrors);
-        return;
-      }
+    if (!aadhaarNumber || aadhaarNumber.trim() === '') {
+      validationErrors.aadhaarNumber = 'Aadhaar number is required.';
+      toast.error('Please enter Aadhaar number');
+      setErrors(validationErrors);
+      return;
+    }
+
+    const plainAadhaar = aadhaarNumber.replace(/\D/g, '');
+    if (plainAadhaar.length !== 12) {
+      validationErrors.aadhaarNumber = 'Aadhaar number must be exactly 12 digits.';
+      toast.error('Invalid Aadhaar Number — must be exactly 12 digits');
+      setErrors(validationErrors);
+      return;
     }
 
     // 4️⃣ PAN validation - 5 letters + 4 digits + 1 letter (e.g., ABCDE1234F)
-    if (panNumber) {
-      const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-      if (!panRegex.test(panNumber)) {
-        validationErrors.panNumber = 'Invalid PAN format (e.g., ABCDE1234F).';
-        toast.error('Invalid PAN format — must be 5 letters + 4 digits + 1 letter (e.g., ABCDE1234F)');
-        setErrors(validationErrors);
-        return;
-      }
+    if (!panNumber || panNumber.trim() === '') {
+      validationErrors.panNumber = 'PAN number is required.';
+      toast.error('Please enter PAN number');
+      setErrors(validationErrors);
+      return;
     }
 
-    // Clear errors if validation passes
-    setErrors({});
+    const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+    if (!panRegex.test(panNumber)) {
+      validationErrors.panNumber = 'Invalid PAN format (e.g., ABCDE1234F).';
+      toast.error('Invalid PAN format — must be 5 letters + 4 digits + 1 letter (e.g., ABCDE1234F)');
+      setErrors(validationErrors);
+      return;
+    }
 
     const hasAadhaarFront = aadhaarFront || existingAadhaarFront;
     const hasAadhaarBack = aadhaarBack || existingAadhaarBack;
     const hasPan = panCard || existingPan;
     const hasPassport = passportPhoto || existingProfilePhoto;
+    const hasMarksheet = marksheet || existingMarksheet;
 
-    if (!hasAadhaarFront || !hasAadhaarBack || !hasPan || !hasPassport) {
+    if (!hasAadhaarFront || !hasAadhaarBack || !hasPan || !hasPassport || !hasMarksheet) {
       toast.error("Please upload all required KYC documents.");
       return;
     }
+
+    // Clear errors if all validation passes
+    setErrors({});
 
     try {
       // 1) Update basic profile
@@ -202,6 +213,7 @@ export default function AgentProfile() {
       const fd = new FormData();
       fd.append("aadhaarNumber", aadhaarNumber);
       fd.append("panNumber", panNumber);
+      if (marksheetNo) fd.append("marksheetNo", marksheetNo);
       if (aadhaarFront) fd.append("aadhaarFront", aadhaarFront);
       if (aadhaarBack) fd.append("aadhaarBack", aadhaarBack);
       if (panCard) fd.append("panCard", panCard);
@@ -267,12 +279,23 @@ export default function AgentProfile() {
   }
 
   if (error) {
+    console.error("Profile loading error:", error);
+
+    // If unauthorized, redirect to login
+    if (error?.status === 401 || error?.status === 403) {
+      router.push("/agent/login");
+      return null;
+    }
+
     return (
       <div className="p-6 mt-4">
         <p className="text-red-500 mb-2">Failed to load profile.</p>
+        <p className="text-sm text-gray-600 mb-3">
+          {error?.data?.message || error?.message || "Please check your connection and try again."}
+        </p>
         <button
           onClick={() => refetch()}
-          className="px-3 py-2 bg-[#2D1E63] text-white rounded-md text-sm"
+          className="px-3 py-2 bg-[#2D1E63] text-white rounded-md text-sm hover:bg-[#1f1444] transition"
         >
           Retry
         </button>
@@ -366,12 +389,12 @@ export default function AgentProfile() {
           <InfoBlock label="Mobile No." value={mobile} />
           <EmailInfoBlock label="Email" value={displayEmail} />
 
-          <div>
-            <div className="flex items-center gap-1 mb-1">
-              <p className="text-[13px] text-[#6B7280]">Manager Name</p>
-              <Info size={18} className="text-gray-400 cursor-help" />
+          <div className="flex items-center gap-1">
+            <div>
+              <p className="text-[13px] text-[#6B7280] mb-1">Manager Name</p>
+              <p className="text-[14px] text-[#6B7280]">{manager}</p>
             </div>
-            <p className="text-[14px] text-[#6B7280]">{manager}</p>
+            <Info size={18} className="text-gray-400 mt-4 cursor-help" />
           </div>
 
           <InfoBlock label="Referred By" value={referredBy} />
@@ -443,51 +466,53 @@ export default function AgentProfile() {
   <SectionTitle title="Document Upload for KYC" />
 
   {/* Marksheet & Passport */}
-  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
 
-    {/* Marksheet */}
-    <div className="border border-gray-300  rounded-xl p-4">
-      <div className="flex items-start gap-3 mb-4">
-        <FileText size={22} className="text-gray-700" />
+    {/* Marksheet Wrapper */}
+    <div className="flex flex-col">
+      <div className="border border-gray-300 rounded-xl p-4 h-[140px] flex flex-col">
+        <div className="flex items-start gap-3 mb-4">
+          <FileText size={22} className="text-gray-700" />
 
-        <div>
-          <p className="font-medium text-gray-800 text-sm flex items-center gap-1">
-            Marksheet <span className="text-red-500">*</span>
-          </p>
-          <p className="text-[11px] text-gray-500">
-            IRDAI mandates that minimum SSC (10th) level of education is required to become a POSP.
-          </p>
+          <div>
+            <p className="font-medium text-gray-800 text-sm flex items-center gap-1">
+              Marksheet <span className="text-red-500">*</span>
+            </p>
+            <p className="text-[11px] text-gray-500">
+              IRDAI mandates that minimum SSC (10th) level of education is required to become a POSP.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative w-full">
+          <input
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 pr-44"
+            placeholder="Marksheet Reg. No."
+            value={marksheetNo}
+            onChange={(e) => setMarksheetNo(e.target.value.replace(/\D/g, ""))}
+          />
+
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-2">
+            <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+              Digi Locker
+            </button>
+
+            <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+              Upload <Upload size={14} />
+              <input
+                type="file"
+                className="hidden"
+                accept=".pdf,.jpg,.jpeg,.png"
+                onChange={(e) => setMarksheet(e.target.files?.[0] || null)}
+              />
+            </label>
+          </div>
         </div>
       </div>
 
-      <div className="relative w-full">
-        <input
-          className="w-full border border-gray-300  rounded-lg px-3 py-2 text-sm text-gray-700 pr-44"
-          placeholder="Marksheet Reg. No."
-          value={marksheetNo}
-          onChange={(e) => setMarksheetNo(e.target.value.replace(/\D/g, ""))}  // ONLY NUMBERS
-        />
-
-        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-2">
-          <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
-            Digi Locker
-          </button>
-
-          <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-            Upload <Upload size={14} />
-            <input
-              type="file"
-              className="hidden"
-              accept=".pdf,.jpg,.jpeg,.png"
-              onChange={(e) => setMarksheet(e.target.files?.[0] || null)}
-            />
-          </label>
-        </div>
-      </div>
-
-      {/* Show uploaded file with remove option - ONLY for newly uploaded files */}
+      {/* Show uploaded file OUTSIDE border */}
       {marksheet && (
-        <div className="mt-3 flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
+        <div className="mt-2 flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
           <span
             className="text-xs text-gray-700 flex-1 truncate"
             title={marksheet.name}
@@ -509,30 +534,32 @@ export default function AgentProfile() {
       )}
     </div>
 
-    {/* Passport Photo */}
-    <div className="border border-gray-300  rounded-xl p-4">
-      <div className="flex items-center gap-2 mb-4">
-        <Camera size={18} className="text-gray-700" />
-        <p className="text-sm font-medium text-gray-700 flex gap-1">
-          Upload Passport size Photo <span className="text-red-500">*</span>
-        </p>
+    {/* Passport Photo Wrapper */}
+    <div className="flex flex-col">
+      <div className="border border-gray-300 rounded-xl p-4 h-[140px] flex flex-col">
+        <div className="flex items-center gap-2 mb-4">
+          <Camera size={18} className="text-gray-700" />
+          <p className="text-sm font-medium text-gray-700 flex gap-1">
+            Upload Passport size Photo <span className="text-red-500">*</span>
+          </p>
+        </div>
+
+        <div className="flex justify-end">
+          <label className="px-4 py-2 bg-[#2D1E63] text-white rounded-lg text-sm cursor-pointer flex gap-2">
+            Upload <Upload size={14} />
+            <input
+              type="file"
+              className="hidden"
+              accept=".jpg,.jpeg,.png"
+              onChange={(e) => setPassportPhoto(e.target.files?.[0] || null)}
+            />
+          </label>
+        </div>
       </div>
 
-      <div className="flex justify-end">
-        <label className="px-4 py-2 bg-[#2D1E63] text-white rounded-lg text-sm cursor-pointer flex gap-2">
-          Upload <Upload size={14} />
-          <input
-            type="file"
-            className="hidden"
-            accept=".jpg,.jpeg,.png"
-            onChange={(e) => setPassportPhoto(e.target.files?.[0] || null)}
-          />
-        </label>
-      </div>
-
-      {/* Show uploaded file with remove option - ONLY for newly uploaded files */}
+      {/* Show uploaded file OUTSIDE border */}
       {passportPhoto && (
-        <div className="mt-3 flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
+        <div className="mt-2 flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
           <span
             className="text-xs text-gray-700 flex-1 truncate"
             title={passportPhoto.name}
@@ -557,189 +584,281 @@ export default function AgentProfile() {
   </div>
 
   {/* Aadhaar + PAN */}
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 items-stretch">
 
-    {/* Aadhaar */}
-    <div className="border border-gray-300 rounded-xl p-4">
+    {/* Aadhaar Wrapper */}
+    <div className="flex flex-col">
+      <div className="border border-gray-300 rounded-xl p-4 h-[175px]">
 
-      <p className="font-medium text-gray-800 flex gap-2">
-        <IdCard size={18} /> Aadhaar Card <span className="text-red-500">*</span>
-      </p>
-      <p className="text-xs text-gray-500 mb-2">Upload both sides</p>
-
-      {/* Aadhaar Front */}
-      <div className="flex items-center border border-gray-300  rounded-lg px-2 pr-3 mb-3 gap-2">
-        <input
-          className="flex-1 px-2 py-2 text-sm text-gray-600"
-          placeholder="Enter Aadhaar No. (12 digits)"
-          value={aadhaarNumber}
-          onChange={(e) => {
-            const value = e.target.value.replace(/\D/g, "").slice(0, 12); // ONLY DIGITS + MAX 12
-            setAadhaarNumber(value);
-            // Real-time validation
-            if (value.length > 0 && value.length < 12) {
-              setErrors((prev) => ({ ...prev, aadhaarNumber: 'Aadhaar must be exactly 12 digits.' }));
-            } else {
-              setErrors((prev) => ({ ...prev, aadhaarNumber: '' }));
-            }
-          }}
-          maxLength={12}
-        />
-
-        <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
-          Digi Locker
-        </button>
-
-        <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-          Upload Front <Upload size={14} />
-          <input
-            type="file"
-            className="hidden"
-            accept=".pdf,.jpg,.jpeg,.png"
-            onChange={(e) => setAadhaarFront(e.target.files?.[0] || null)}
-          />
-        </label>
-      </div>
-
-      {/* Aadhaar Back */}
-      <div className="flex items-center border border-gray-300  rounded-lg px-2 pr-3 gap-2">
-        <input
-          className="flex-1 px-2 py-2 text-sm text-gray-600"
-          placeholder="Enter Aadhaar No. (12 digits)"
-          value={aadhaarNumber}
-          onChange={(e) => {
-            const value = e.target.value.replace(/\D/g, "").slice(0, 12); // ONLY DIGITS + MAX 12
-            setAadhaarNumber(value);
-            // Real-time validation
-            if (value.length > 0 && value.length < 12) {
-              setErrors((prev) => ({ ...prev, aadhaarNumber: 'Aadhaar must be exactly 12 digits.' }));
-            } else {
-              setErrors((prev) => ({ ...prev, aadhaarNumber: '' }));
-            }
-          }}
-          maxLength={12}
-        />
-
-        <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
-          Digi Locker
-        </button>
-
-        <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-          Upload Back <Upload size={14} />
-          <input
-            type="file"
-            className="hidden"
-            accept=".pdf,.jpg,.jpeg,.png"
-            onChange={(e) => setAadhaarBack(e.target.files?.[0] || null)}
-          />
-        </label>
-      </div>
-
-      {/* Error and character counter for Aadhaar */}
-      {errors.aadhaarNumber && (
-        <p className="text-xs text-red-500 mt-2">{errors.aadhaarNumber}</p>
-      )}
-      {!errors.aadhaarNumber && aadhaarNumber && (
-        <p className="text-xs text-gray-500 mt-2">
-          {aadhaarNumber.length}/12 digits
+        <p className="font-medium text-gray-800 flex gap-2">
+          <IdCard size={18} /> Aadhaar Card <span className="text-red-500">*</span>
         </p>
-      )}
+        <p className="text-xs text-gray-500 mb-2">Upload both sides</p>
 
+        {/* Aadhaar Front */}
+        <div className="flex items-center border border-gray-300 rounded-lg px-2 pr-3 mb-3 gap-2">
+          <input
+            className="flex-1 px-2 py-2 text-sm text-gray-600"
+            placeholder="Enter Aadhaar No. (12 digits)"
+            value={aadhaarNumber}
+            onChange={(e) => {
+              const value = e.target.value.replace(/\D/g, "").slice(0, 12);
+              setAadhaarNumber(value);
+              if (value.length > 0 && value.length < 12) {
+                setErrors((prev) => ({ ...prev, aadhaarNumber: 'Aadhaar must be exactly 12 digits.' }));
+              } else {
+                setErrors((prev) => ({ ...prev, aadhaarNumber: '' }));
+              }
+            }}
+            maxLength={12}
+          />
+
+          <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+            Digi Locker
+          </button>
+
+          <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+            Upload Front <Upload size={14} />
+            <input
+              type="file"
+              className="hidden"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={(e) => setAadhaarFront(e.target.files?.[0] || null)}
+            />
+          </label>
+        </div>
+
+        {/* Aadhaar Back */}
+        <div className="flex items-center border border-gray-300 rounded-lg px-2 pr-3 gap-2">
+          <input
+            className="flex-1 px-2 py-2 text-sm text-gray-600"
+            placeholder="Enter Aadhaar No. (12 digits)"
+            value={aadhaarNumber}
+            onChange={(e) => {
+              const value = e.target.value.replace(/\D/g, "").slice(0, 12);
+              setAadhaarNumber(value);
+              if (value.length > 0 && value.length < 12) {
+                setErrors((prev) => ({ ...prev, aadhaarNumber: 'Aadhaar must be exactly 12 digits.' }));
+              } else {
+                setErrors((prev) => ({ ...prev, aadhaarNumber: '' }));
+              }
+            }}
+            maxLength={12}
+          />
+
+          <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+            Digi Locker
+          </button>
+
+          <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+            Upload Back <Upload size={14} />
+            <input
+              type="file"
+              className="hidden"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={(e) => setAadhaarBack(e.target.files?.[0] || null)}
+            />
+          </label>
+        </div>
+
+        {/* Error and character counter for Aadhaar */}
+        {errors.aadhaarNumber && (
+          <p className="text-xs text-red-500 mt-2">{errors.aadhaarNumber}</p>
+        )}
+        {!errors.aadhaarNumber && aadhaarNumber && aadhaarNumber.length < 12 && (
+          <p className="text-xs text-gray-500 mt-2">
+            {aadhaarNumber.length}/12 digits
+          </p>
+        )}
+      </div>
+
+      {/* Show uploaded files OUTSIDE border - Front and Back side by side */}
       {(aadhaarFront || aadhaarBack) && (
-        <p className="text-xs mt-2 text-green-600">
-          Uploaded:
-          {aadhaarFront?.name && ` Front: ${aadhaarFront.name}`}
-          {aadhaarBack?.name && ` | Back: ${aadhaarBack.name}`}
-        </p>
+        <div className="flex gap-2 mt-2">
+        {aadhaarFront && (
+          <div className="flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
+            <span
+              className="text-xs text-gray-700 flex-1 truncate"
+              title={aadhaarFront.name}
+              onClick={() => window.open(URL.createObjectURL(aadhaarFront), '_blank')}
+            >
+              {aadhaarFront.name.length > 12 ? `${aadhaarFront.name.substring(0, 12)}...` : aadhaarFront.name}
+            </span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setAadhaarFront(null);
+              }}
+              className="text-gray-500 hover:text-red-500 text-xs font-bold flex-shrink-0"
+              title="Remove file"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        {aadhaarBack && (
+          <div className="flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
+            <span
+              className="text-xs text-gray-700 flex-1 truncate"
+              title={aadhaarBack.name}
+              onClick={() => window.open(URL.createObjectURL(aadhaarBack), '_blank')}
+            >
+              {aadhaarBack.name.length > 12 ? `${aadhaarBack.name.substring(0, 12)}...` : aadhaarBack.name}
+            </span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setAadhaarBack(null);
+              }}
+              className="text-gray-500 hover:text-red-500 text-xs font-bold flex-shrink-0"
+              title="Remove file"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+        </div>
       )}
     </div>
 
-    {/* PAN Card */}
-    <div className="border border-gray-300 rounded-xl p-4 text-gray-600">
-      <p className="font-medium text-gray-700 mb-2 flex gap-2">
-        <CreditCard size={16} /> PAN Card <span className="text-red-500">*</span>
-      </p>
+    {/* PAN Card Wrapper */}
+    <div className="flex flex-col">
+      <div className="border border-gray-300 rounded-xl p-4 text-gray-600 h-[175px]">
+        <p className="font-medium text-gray-700 mb-2 flex gap-2">
+          <CreditCard size={16} /> PAN Card <span className="text-red-500">*</span>
+        </p>
 
-      <input
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2"
-        placeholder="Name"
-        value={`${firstName} ${lastName}`.trim()}
-        onChange={(e) => {
-          const [first = "", ...rest] = e.target.value.split(" ");
-          setFirstName(first);
-          setLastName(rest.join(" "));
-        }}
-      />
-
-      <div className="flex items-center border border-gray-300  rounded-lg px-2 pr-3 gap-2">
         <input
-          className="flex-1 px-2 py-2 text-sm outline-none"
-          placeholder="PAN No. (e.g., ABCDE1234F)"
-          value={panNumber}
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2 mt-4"
+          placeholder="Name"
+          value={`${firstName} ${lastName}`.trim()}
           onChange={(e) => {
-            const value = e.target.value
-              .toUpperCase()                // convert to uppercase
-              .replace(/[^A-Z0-9]/g, "")     // ALPHABETS + NUMBERS ONLY
-              .slice(0, 10);                 // PAN max 10 chars
-            setPanNumber(value);
-
-            // Real-time validation: 5 letters + 4 digits + 1 letter
-            if (value.length > 0 && value.length < 10) {
-              setErrors((prev) => ({ ...prev, panNumber: 'PAN number should be 10 characters.' }));
-            } else if (value.length === 10 && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value)) {
-              setErrors((prev) => ({ ...prev, panNumber: 'Invalid PAN format (e.g., ABCDE1234F).' }));
-            } else {
-              setErrors((prev) => ({ ...prev, panNumber: '' }));
-            }
+            const [first = "", ...rest] = e.target.value.split(" ");
+            setFirstName(first);
+            setLastName(rest.join(" "));
           }}
-          maxLength={10}
         />
 
-        <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
-          Digi Locker →
-        </button>
-
-        <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-          <Upload size={14} /> Upload
+        <div className="flex items-center border border-gray-300 rounded-lg px-2 pr-3 gap-2">
           <input
-            type="file"
-            className="hidden"
-            accept=".pdf,.jpg,.jpeg,.png"
-            onChange={(e) => setPanCard(e.target.files?.[0] || null)}
+            className="flex-1 px-2 py-2 text-sm outline-none"
+            placeholder="PAN No. (e.g., ABCDE1234F)"
+            value={panNumber}
+            onChange={(e) => {
+              const value = e.target.value
+                .toUpperCase()
+                .replace(/[^A-Z0-9]/g, "")
+                .slice(0, 10);
+              setPanNumber(value);
+
+              if (value.length > 0 && value.length < 10) {
+                setErrors((prev) => ({ ...prev, panNumber: 'PAN number should be 10 characters.' }));
+              } else if (value.length === 10 && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value)) {
+                setErrors((prev) => ({ ...prev, panNumber: 'Invalid PAN format (e.g., ABCDE1234F).' }));
+              } else {
+                setErrors((prev) => ({ ...prev, panNumber: '' }));
+              }
+            }}
+            maxLength={10}
           />
-        </label>
+
+          <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+            Digi Locker
+          </button>
+
+          <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+            Upload <Upload size={14} />
+            <input
+              type="file"
+              className="hidden"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={(e) => setPanCard(e.target.files?.[0] || null)}
+            />
+          </label>
+        </div>
+
+        {/* Error and character counter for PAN */}
+        {errors.panNumber && (
+          <p className="text-xs text-red-500 mt-2">{errors.panNumber}</p>
+        )}
+        {!errors.panNumber && panNumber && panNumber.length < 10 && (
+          <p className="text-xs text-gray-500 mt-2">
+            {panNumber.length}/10 characters (Format: 5 letters + 4 digits + 1 letter)
+          </p>
+        )}
       </div>
 
-      {/* Error and character counter for PAN */}
-      {errors.panNumber && (
-        <p className="text-xs text-red-500 mt-2">{errors.panNumber}</p>
+      {/* Show uploaded file OUTSIDE border */}
+      {panCard && (
+        <div className="flex gap-2 mt-2">
+          <div className="flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
+            <span
+              className="text-xs text-gray-700 flex-1 truncate"
+              title={panCard.name}
+              onClick={() => window.open(URL.createObjectURL(panCard), '_blank')}
+            >
+              {panCard.name.length > 15 ? `${panCard.name.substring(0, 15)}...` : panCard.name}
+            </span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setPanCard(null);
+              }}
+              className="text-gray-500 hover:text-red-500 text-xs font-bold flex-shrink-0"
+              title="Remove file"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
       )}
-      {!errors.panNumber && panNumber && (
-        <p className="text-xs text-gray-500 mt-2">
-          {panNumber.length}/10 characters (Format: 5 letters + 4 digits + 1 letter)
-        </p>
-      )}
-
-      {panCard && <p className="text-xs text-green-600 mt-2">Uploaded: {panCard.name}</p>}
     </div>
   </div>
 
   {/* Additional Documents */}
-  <div className="border rounded-lg w-full flex justify-between px-4 py-3 mt-4 bg-white">
-    <div className="flex items-center gap-2">
-      <FolderIcon size={18} className="text-gray-600" />
-      <p className="text-sm text-gray-700">Additional Documents</p>
+  <div className="flex flex-col mt-4">
+    <div className="border rounded-lg w-full flex justify-between px-4 py-3 bg-white">
+      <div className="flex items-center gap-2">
+        <FolderIcon size={18} className="text-gray-600" />
+        <p className="text-sm text-gray-700">Additional Documents</p>
+      </div>
+
+      <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1">
+        Upload <Upload size={14} />
+        <input
+          type="file"
+          className="hidden"
+          accept=".pdf,.jpg,.jpeg,.png"
+          onChange={(e) => setAdditionalDoc(e.target.files?.[0] || null)}
+        />
+      </label>
     </div>
 
-    <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1">
-      Upload <Upload size={14} />
-      <input
-        type="file"
-        className="hidden"
-        accept=".pdf,.jpg,.jpeg,.png"
-        onChange={(e) => setAdditionalDoc(e.target.files?.[0] || null)}
-      />
-    </label>
+    {/* Show uploaded file OUTSIDE border */}
+    {additionalDoc && (
+      <div className="flex gap-2 mt-2">
+        <div className="flex items-center gap-2 bg-gray-100 px-2 rounded-lg w-[154px] h-[28px] cursor-pointer hover:bg-gray-200 transition">
+          <span
+            className="text-xs text-gray-700 flex-1 truncate"
+            title={additionalDoc.name}
+            onClick={() => window.open(URL.createObjectURL(additionalDoc), '_blank')}
+          >
+            {additionalDoc.name.length > 15 ? `${additionalDoc.name.substring(0, 15)}...` : additionalDoc.name}
+          </span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setAdditionalDoc(null);
+            }}
+            className="text-gray-500 hover:text-red-500 text-xs font-bold flex-shrink-0"
+            title="Remove file"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    )}
   </div>
 
 </div>
@@ -887,7 +1006,7 @@ const Input = ({ label, placeholder, required, value, onChange }) => (
       {label} {required && <span className="text-red-500">*</span>}
     </label>
     <input
-      className="w-full mt-1 border rounded-lg px-3 py-2 text-sm"
+      className="w-full mt-1 border border-gray-300 rounded-lg px-3 py-2 text-sm"
       placeholder={placeholder}
       value={value}
       onChange={onChange}
@@ -901,7 +1020,7 @@ const Select = ({ label, options, required, value, onChange }) => (
       {label} {required && <span className="text-red-500">*</span>}
     </label>
     <select
-      className="w-full mt-1 border rounded-lg px-3 py-2 text-sm"
+      className="w-full mt-1 border border-gray-300 rounded-lg px-3 py-2 text-sm"
       value={value}
       onChange={onChange}
     >

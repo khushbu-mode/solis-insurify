@@ -26,6 +26,20 @@ const Header = ({ sellFunc }) => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const hasVisitedDashboard = localStorage.getItem('hasVisitedAgentDashboard');
+
+      // Hide Sell button on agent-profile, verification, and bank details pages
+      const isProfileOrVerificationPage =
+        pathname === '/agent-profile' ||
+        pathname === '/kyc' ||
+        pathname === '/kyc-verification' ||
+        pathname?.includes('/verification') ||
+        pathname?.includes('/add-bank-details');
+
+      if (isProfileOrVerificationPage) {
+        setShowSellButton(false);
+        return;
+      }
+
       if (hasVisitedDashboard === 'true') {
         setShowSellButton(true);
       }
@@ -79,7 +93,7 @@ const Header = ({ sellFunc }) => {
         </div>
 
         {/* Search Bar */}
-        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white w-full max-w-sm">
+        {/* <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white w-full max-w-sm">
           <div className="flex items-center px-3 text-gray-400">
             <FiSearch size={18} />
           </div>
@@ -88,7 +102,7 @@ const Header = ({ sellFunc }) => {
             placeholder="Search for anything"
             className="flex-1 px-2 py-2.5 text-sm outline-none text-gray-700 placeholder-gray-400"
           />
-        </div>
+        </div> */}
 
         {/* Right Side - Sell Button, Notification, Profile */}
         <div className="flex items-center gap-4">
