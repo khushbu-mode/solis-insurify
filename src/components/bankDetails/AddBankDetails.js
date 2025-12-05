@@ -116,18 +116,18 @@ export default function BankDetailsPage() {
   };
 
   // FILE UPLOAD
-const handleFileUpload = (e) => {
-  const file = e.target.files[0];
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
 
-  if (file) {
-    // ❌ removed PDF restriction
-    // ❌ removed 10 MB validation
+    if (file) {
+      // ❌ removed PDF restriction
+      // ❌ removed 10 MB validation
 
-    setUploadedFile(file);
-    setUploadedFileName(file.name);
-    setErrors((prev) => ({ ...prev, file: "" })); // clear error
-  }
-};
+      setUploadedFile(file);
+      setUploadedFileName(file.name);
+      setErrors((prev) => ({ ...prev, file: "" })); // clear error
+    }
+  };
   const removeFile = () => {
     setUploadedFile(null);
     setUploadedFileName(null);
@@ -176,9 +176,9 @@ const handleFileUpload = (e) => {
 
     // City/Branch Address validation - alphanumeric and special characters allowed
     if (!form.city.trim()) {
-      newErrors.city = "City Address is required.";
+      newErrors.city = "Branch Address is required.";
     } else if (form.city.trim().length < 3) {
-      newErrors.city = "City Address should be at least 3 characters long.";
+      newErrors.city = "Branch Address should be at least 3 characters long.";
     }
 
     // Cheque/Account Number validation for document - only numbers, 8-18 digits
@@ -240,17 +240,17 @@ const handleFileUpload = (e) => {
     <div className="max-w-8xl mx-auto px-6 py-10 mt-4">
 
       {/* Breadcrumb */}
-<p className="text-sm text-gray-500 mb-3 flex items-center gap-2">
-  <Link
-    href="/agent-profile"
-    className="flex items-center gap-2 font-bold text-gray-800 hover:text-gray-600"
-  >
-    {/* Bold Back Arrow */}
-    <span className="text-lg ">&larr;</span>
-    Agent Profile
-  </Link>
-  <span className="text-gray-800 font-medium">/ Add Bank Details</span>
-</p>
+      <p className="text-sm text-gray-500 mb-3 flex items-center gap-2">
+        <Link
+          href="/agent-profile"
+          className="flex items-center gap-2 font-bold text-gray-800 hover:text-gray-600"
+        >
+          {/* Bold Back Arrow */}
+          <span className="text-lg ">&larr;</span>
+          Agent Profile
+        </Link>
+        <span className="text-gray-800 font-medium">/ Add Bank Details</span>
+      </p>
 
 
       {/* Main Card */}
@@ -484,7 +484,7 @@ const handleFileUpload = (e) => {
           {/* CITY */}
           <div className="md:col-span-2">
             <Input
-              label="City Address*"
+              label="Branch Address*"
               placeholder="eg: Phase 7 Gurgaon"
               value={form.city}
               onChange={(e) => handleChange("city", e.target.value)}

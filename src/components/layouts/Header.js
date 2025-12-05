@@ -68,6 +68,7 @@ const Header = ({ sellFunc }) => {
     try {
       Cookies.remove("authToken"); // clear cookie
       localStorage.removeItem('hasVisitedAgentDashboard'); // clear dashboard visit flag
+      localStorage.removeItem("agent-profile-draft"); // clear draft data
       dispatch(agentApi.util.resetApiState());
       dispatch(profileApi.util.resetApiState());
     } catch (err) {

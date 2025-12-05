@@ -20,8 +20,30 @@ import {
 import {
   useUploadKycMutation,
   usePatchUploadKycMutation,
+  useSubmitTrainingMutation,
 } from "../../redux/api/agentApi";
 import toast from "react-hot-toast";
+import { getAllStates, getDistricts } from "india-state-district";
+
+// Helper function to format filename: show first part and extension only
+const formatFileName = (fileName, maxLength = 12) => {
+  if (!fileName || fileName.length <= maxLength) return fileName;
+
+  const lastDotIndex = fileName.lastIndexOf('.');
+  if (lastDotIndex === -1) {
+    return `${fileName.substring(0, maxLength - 3)}...`;
+  }
+
+  const extension = fileName.substring(lastDotIndex);
+  const nameWithoutExt = fileName.substring(0, lastDotIndex);
+  const maxNameLength = maxLength - extension.length - 3; // 3 for "..."
+
+  if (nameWithoutExt.length <= maxNameLength) {
+    return fileName;
+  }
+
+  return `${nameWithoutExt.substring(0, maxNameLength)}...${extension}`;
+};
 
 export default function AgentProfile() {
   const [marksheet, setMarksheet] = useState(null);
@@ -45,6 +67,9 @@ export default function AgentProfile() {
   const [district, setDistrict] = useState("");
   const [state, setState] = useState("");
   const [errors, setErrors] = useState({});
+  const [states, setStates] = useState([]);
+  const [districts, setDistricts] = useState([]);
+  const [selectedStateCode, setSelectedStateCode] = useState("");
   const draftKey = "agent-profile-draft";
 
   const router = useRouter();
@@ -57,6 +82,7 @@ export default function AgentProfile() {
   const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
   const [uploadKyc, { isLoading: isUploading }] = useUploadKycMutation();
   const [patchUploadKyc, { isLoading: isPatchUploading }] = usePatchUploadKycMutation();
+  const [submitTraining, { isLoading: isSubmittingTraining }] = useSubmitTrainingMutation();
   const existingAadhaarFront =
     profileData?.documents?.aadhaarCardFront ||
     profileData?.documents?.aadhaarFront;
@@ -71,6 +97,23 @@ export default function AgentProfile() {
     profileData?.documents?.passportPhoto;
   const existingMarksheet =
     profileData?.marksheetUrl || profileData?.documents?.marksheet;
+
+  // Load Indian states on component mount
+  useEffect(() => {
+    const indianStates = getAllStates();
+    setStates(indianStates);
+  }, []);
+
+  // Load districts when state changes
+  useEffect(() => {
+    if (selectedStateCode && selectedStateCode !== "Select") {
+      const stateDistricts = getDistricts(selectedStateCode);
+      setDistricts(stateDistricts);
+    } else {
+      setDistricts([]);
+      setDistrict("");
+    }
+  }, [selectedStateCode]);
 
   useEffect(() => {
     const savedDraft = localStorage.getItem(draftKey);
@@ -99,7 +142,18 @@ export default function AgentProfile() {
     );
     setCity(pick(draft.city, profileData?.city));
     setDistrict(pick(draft.district, profileData?.district));
-    setState(pick(draft.state, profileData?.state));
+    const loadedState = pick(draft.state, profileData?.state);
+    setState(loadedState);
+    setMarksheetNo(pick(draft.marksheetNo, profileData?.marksheetNo || ""));
+
+    // Set the state code when loading state from API/draft so districts can be fetched
+    if (loadedState && loadedState !== "Select") {
+      const stateObj = states.find(s => s.name === loadedState);
+      if (stateObj) {
+        setSelectedStateCode(stateObj.code);
+      }
+    }
+
     setProfilePhotoPreview(
       profileData?.profilePhoto || profileData?.documents?.profilePhoto || null
     );
@@ -120,9 +174,10 @@ export default function AgentProfile() {
       city,
       district,
       state,
+      marksheetNo,
     };
     localStorage.setItem(draftKey, JSON.stringify(draft));
-  }, [firstName, lastName, email, aadhaarNumber, panNumber, address, address2, pincode, city, district, state]);
+  }, [firstName, lastName, email, aadhaarNumber, panNumber, address, address2, pincode, city, district, state, marksheetNo]);
 
   // Cleanup object URL when unmounting or replacing preview
   useEffect(() => {
@@ -191,6 +246,12 @@ export default function AgentProfile() {
       return;
     }
 
+    // 5️⃣ Marksheet validation for training API
+    if (!marksheetNo || marksheetNo.trim() === "") {
+      toast.error("Please enter marksheet registration number.");
+      return;
+    }
+
     // Clear errors if all validation passes
     setErrors({});
 
@@ -203,7 +264,11 @@ export default function AgentProfile() {
       const emailToSubmit = email || profileData?.email || profileData?.user?.email || "";
       profileForm.append("email", emailToSubmit);
       profileForm.append("address", address);
+      if (address2) profileForm.append("address2", address2);
       profileForm.append("pincode", pincode);
+      profileForm.append("city", city);
+      profileForm.append("district", district);
+      profileForm.append("state", state);
       if (profilePhotoFile) {
         profileForm.append("profilePhoto", profilePhotoFile);
       }
@@ -261,8 +326,19 @@ export default function AgentProfile() {
         }
       }
 
+      // 3) Submit training material (marksheet)
+      const trainingForm = new FormData();
+      trainingForm.append("educationLevel", ""); // Send empty string as required by API
+      trainingForm.append("marksheetRegistrationNo", marksheetNo);
+      if (marksheet) {
+        trainingForm.append("marksheet", marksheet);
+      }
+
+      const trainingResponse = await submitTraining(trainingForm).unwrap();
+      console.log("Training submission response:", trainingResponse);
+
       localStorage.removeItem(draftKey);
-      toast.success("All documents submitted successfully!");
+      toast.success("All documents and training material submitted successfully!");
       router.push("/verification-details");
     } catch (err) {
       console.error("Failed to save profile", err);
@@ -441,18 +517,28 @@ export default function AgentProfile() {
             onChange={(e) => setCity(e.target.value)}
           />
           <Select
+            label="State"
+            options={["Select", ...states.map(s => s.name)]}
+            required
+            value={state}
+            onChange={(e) => {
+              const selectedStateName = e.target.value;
+              setState(selectedStateName);
+              const stateObj = states.find(s => s.name === selectedStateName);
+              if (stateObj) {
+                setSelectedStateCode(stateObj.code);
+              } else {
+                setSelectedStateCode("");
+              }
+            }}
+          />
+          <Select
             label="District"
-            options={["Select", "District A", "District B"]}
+            options={["Select", ...districts]}
             required
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
-          />
-          <Select
-            label="State"
-            options={["Select", "Punjab", "Haryana", "Delhi"]}
-            required
-            value={state}
-            onChange={(e) => setState(e.target.value)}
+            disabled={!selectedStateCode || selectedStateCode === "Select"}
           />
         </div>
 
@@ -484,30 +570,39 @@ export default function AgentProfile() {
           </div>
         </div>
 
-        <div className="relative w-full">
+        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden focus-within:border-2 focus-within:border-black">
           <input
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 pr-44"
-            placeholder="Marksheet Reg. No."
+            className="flex-1 px-3 py-2 text-sm text-gray-700 outline-none"
+            placeholder="Marksheet Reg. No. (Max 20 chars)"
             value={marksheetNo}
-            onChange={(e) => setMarksheetNo(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) => {
+              const value = e.target.value.replace(/[^a-zA-Z0-9]/g, "").slice(0, 20);
+              setMarksheetNo(value);
+            }}
+            maxLength={20}
           />
 
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-2">
-            <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
-              Digi Locker
-            </button>
+          {/* <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+            Digi Locker
+          </button> */}
 
-            <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
-              Upload <Upload size={14} />
-              <input
-                type="file"
-                className="hidden"
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={(e) => setMarksheet(e.target.files?.[0] || null)}
-              />
-            </label>
-          </div>
+          <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1 mr-0.5">
+            Upload <Upload size={14} />
+            <input
+              type="file"
+              className="hidden"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={(e) => setMarksheet(e.target.files?.[0] || null)}
+            />
+          </label>
         </div>
+
+        {/* Character counter for marksheet number - only show when typing (not at 0 or 20) */}
+        {marksheetNo && marksheetNo.length > 0 && marksheetNo.length < 20 && (
+          <p className="text-xs text-gray-500 mt-1">
+            {marksheetNo.length}/20 characters
+          </p>
+        )}
       </div>
 
       {/* Show uploaded file OUTSIDE border */}
@@ -518,7 +613,7 @@ export default function AgentProfile() {
             title={marksheet.name}
             onClick={() => window.open(URL.createObjectURL(marksheet), '_blank')}
           >
-            {marksheet.name.length > 15 ? `${marksheet.name.substring(0, 15)}...` : marksheet.name}
+            {formatFileName(marksheet.name, 15)}
           </span>
           <button
             onClick={(e) => {
@@ -545,7 +640,7 @@ export default function AgentProfile() {
         </div>
 
         <div className="flex justify-end">
-          <label className="px-4 py-2 bg-[#2D1E63] text-white rounded-lg text-sm cursor-pointer flex gap-2">
+          <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1">
             Upload <Upload size={14} />
             <input
               type="file"
@@ -565,7 +660,7 @@ export default function AgentProfile() {
             title={passportPhoto.name}
             onClick={() => window.open(URL.createObjectURL(passportPhoto), '_blank')}
           >
-            {passportPhoto.name.length > 15 ? `${passportPhoto.name.substring(0, 15)}...` : passportPhoto.name}
+            {formatFileName(passportPhoto.name, 15)}
           </span>
           <button
             onClick={(e) => {
@@ -596,9 +691,9 @@ export default function AgentProfile() {
         <p className="text-xs text-gray-500 mb-2">Upload both sides</p>
 
         {/* Aadhaar Front */}
-        <div className="flex items-center border border-gray-300 rounded-lg px-2 pr-3 mb-3 gap-2">
+        <div className="flex items-center border border-gray-300 rounded-lg mb-3 overflow-hidden focus-within:border-2 focus-within:border-black">
           <input
-            className="flex-1 px-2 py-2 text-sm text-gray-600"
+            className="flex-1 px-3 py-2 text-sm text-gray-600 outline-none"
             placeholder="Enter Aadhaar No. (12 digits)"
             value={aadhaarNumber}
             onChange={(e) => {
@@ -613,11 +708,11 @@ export default function AgentProfile() {
             maxLength={12}
           />
 
-          <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+          {/* <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
             Digi Locker
-          </button>
+          </button> */}
 
-          <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+          <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1 mr-0.5">
             Upload Front <Upload size={14} />
             <input
               type="file"
@@ -629,9 +724,9 @@ export default function AgentProfile() {
         </div>
 
         {/* Aadhaar Back */}
-        <div className="flex items-center border border-gray-300 rounded-lg px-2 pr-3 gap-2">
+        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden focus-within:border-2 focus-within:border-black">
           <input
-            className="flex-1 px-2 py-2 text-sm text-gray-600"
+            className="flex-1 px-3 py-2 text-sm text-gray-600 outline-none"
             placeholder="Enter Aadhaar No. (12 digits)"
             value={aadhaarNumber}
             onChange={(e) => {
@@ -646,11 +741,11 @@ export default function AgentProfile() {
             maxLength={12}
           />
 
-          <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+          {/* <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
             Digi Locker
-          </button>
+          </button> */}
 
-          <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+          <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1 mr-0.5">
             Upload Back <Upload size={14} />
             <input
               type="file"
@@ -682,7 +777,7 @@ export default function AgentProfile() {
               title={aadhaarFront.name}
               onClick={() => window.open(URL.createObjectURL(aadhaarFront), '_blank')}
             >
-              {aadhaarFront.name.length > 12 ? `${aadhaarFront.name.substring(0, 12)}...` : aadhaarFront.name}
+              {formatFileName(aadhaarFront.name, 12)}
             </span>
             <button
               onClick={(e) => {
@@ -704,7 +799,7 @@ export default function AgentProfile() {
               title={aadhaarBack.name}
               onClick={() => window.open(URL.createObjectURL(aadhaarBack), '_blank')}
             >
-              {aadhaarBack.name.length > 12 ? `${aadhaarBack.name.substring(0, 12)}...` : aadhaarBack.name}
+              {formatFileName(aadhaarBack.name, 12)}
             </span>
             <button
               onClick={(e) => {
@@ -740,9 +835,9 @@ export default function AgentProfile() {
           }}
         />
 
-        <div className="flex items-center border border-gray-300 rounded-lg px-2 pr-3 gap-2">
+        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden focus-within:border-2 focus-within:border-black">
           <input
-            className="flex-1 px-2 py-2 text-sm outline-none"
+            className="flex-1 px-3 py-2 text-sm outline-none"
             placeholder="PAN No. (e.g., ABCDE1234F)"
             value={panNumber}
             onChange={(e) => {
@@ -763,11 +858,11 @@ export default function AgentProfile() {
             maxLength={10}
           />
 
-          <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
+          {/* <button className="px-2.5 py-1 bg-[#2D1E63]/10 text-[#2D1E63] border rounded-md text-xs">
             Digi Locker
-          </button>
+          </button> */}
 
-          <label className="px-3 py-1.5 bg-[#2D1E63] text-white text-xs rounded-lg flex gap-1 cursor-pointer">
+          <label className="cursor-pointer bg-[#2D1E63] text-white text-xs px-4 py-2 rounded-lg flex gap-1 mr-0.5">
             Upload <Upload size={14} />
             <input
               type="file"
@@ -798,7 +893,7 @@ export default function AgentProfile() {
               title={panCard.name}
               onClick={() => window.open(URL.createObjectURL(panCard), '_blank')}
             >
-              {panCard.name.length > 15 ? `${panCard.name.substring(0, 15)}...` : panCard.name}
+              {formatFileName(panCard.name, 15)}
             </span>
             <button
               onClick={(e) => {
@@ -844,7 +939,7 @@ export default function AgentProfile() {
             title={additionalDoc.name}
             onClick={() => window.open(URL.createObjectURL(additionalDoc), '_blank')}
           >
-            {additionalDoc.name.length > 15 ? `${additionalDoc.name.substring(0, 15)}...` : additionalDoc.name}
+            {formatFileName(additionalDoc.name, 15)}
           </span>
           <button
             onClick={(e) => {
@@ -1014,15 +1109,16 @@ const Input = ({ label, placeholder, required, value, onChange }) => (
   </div>
 );
 
-const Select = ({ label, options, required, value, onChange }) => (
+const Select = ({ label, options, required, value, onChange, disabled }) => (
   <div>
     <label className="text-sm text-gray-600">
       {label} {required && <span className="text-red-500">*</span>}
     </label>
     <select
-      className="w-full mt-1 border border-gray-300 rounded-lg px-3 py-2 text-sm"
+      className="w-full mt-1 border border-gray-300 rounded-lg px-3 py-2 text-sm disabled:bg-gray-100 disabled:cursor-not-allowed p-6"
       value={value}
       onChange={onChange}
+      disabled={disabled}
     >
       {options.map((o, i) => (
         <option key={i} value={o}>

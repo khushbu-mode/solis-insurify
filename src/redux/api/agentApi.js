@@ -75,6 +75,15 @@ export const agentApi = createApi({
       }),
       invalidatesTags: ['PospFlag'],
     }),
+
+    // ✅ Submit training material (marksheet)
+    submitTraining: builder.mutation({
+      query: (formData) => ({
+        url: '/agent/posp/training',
+        method: 'POST',
+        body: formData, // ← FormData with educationLevel, marksheetRegistrationNo, marksheet
+      }),
+    }),
   }),
 });
 
@@ -87,4 +96,5 @@ export const {
   useUploadKycMutation,
   usePatchUploadKycMutation,
   useUpdatePospFlagMutation, // ✅ now you can import this in WelcomeModal
+  useSubmitTrainingMutation, // ✅ for marksheet training submission
 } = agentApi;
