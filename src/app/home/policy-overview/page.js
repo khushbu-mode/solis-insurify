@@ -38,7 +38,7 @@ export default function PolicyOverviewPage() {
     } catch (err) {
       console.error("Logout error:", err);
     } finally {
-      router.push("/agent/login");
+      router.push("/");
     }
   };
 

@@ -73,7 +73,7 @@ const Header = ({ sellFunc }) => {
     } catch (err) {
       console.error("Logout error:", err);
     } finally {
-      router.push("/agent/login"); // redirect
+      router.push("/"); // redirect
     }
   };
 

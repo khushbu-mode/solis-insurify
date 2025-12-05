@@ -283,7 +283,7 @@ export default function AgentProfile() {
 
     // If unauthorized, redirect to login
     if (error?.status === 401 || error?.status === 403) {
-      router.push("/agent/login");
+      router.push("/");
       return null;
     }
 

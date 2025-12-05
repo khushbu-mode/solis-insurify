@@ -33,7 +33,7 @@ const ProfileAgent = () => {
       console.error("Logout error:", err);
     } finally {
       // 3. Redirect to login
-      router.replace("/agent/login"); // replace prevents back navigation to profile
+      router.replace("/"); // replace prevents back navigation to profile
     }
   };
 
