@@ -20,9 +20,9 @@ const VerifyOtp = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const mobileParam = searchParams.get('mobile');
+  const emailParam = searchParams.get('email');
   const pgFrom = searchParams.get('pgFrom') || '';
-  const mobile = mobileParam ? atob(mobileParam) : '';
+  const email = emailParam ? atob(emailParam) : '';
 
   // ✅ RTK Query hooks
   const [verifyOtpLogin, { isLoading: isVerifying, error }] = useVerifyOtpLoginMutation();
@@ -33,11 +33,11 @@ const VerifyOtp = () => {
 
   useEffect(() => {
     const sendOtp = async () => {
-      if (!mobile || otpSentRef.current) return;
+      if (!email || otpSentRef.current) return;
       otpSentRef.current = true; // Mark as already called
 
       try {
-        const res = await loginUser({ mobile }).unwrap();
+        const res = await loginUser({ email }).unwrap();
         const otpFromServer = res?.data?.otp || null;
         setServerOtp(otpFromServer);
         console.log('✅ OTP sent:', otpFromServer);
@@ -47,7 +47,7 @@ const VerifyOtp = () => {
     };
 
     sendOtp();
-  }, [mobile, loginUser]);
+  }, [email, loginUser]);
 
   const handleOtpChange = (e) => {
     const value = e.target.value;
@@ -84,7 +84,7 @@ const VerifyOtp = () => {
     setOtpError('');
 
     try {
-      const response = await verifyOtpLogin({ mobile, otp }).unwrap();
+      const response = await verifyOtpLogin({ email, otp }).unwrap();
 
       // ✅ Extract token
       let token = null;

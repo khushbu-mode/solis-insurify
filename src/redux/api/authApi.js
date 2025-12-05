@@ -11,12 +11,12 @@ export const authApi = createApi({
   refetchOnFocus: false,
   refetchOnReconnect: false,
   endpoints: (builder) => ({
-    // 🔐 Login (via phone + role)
+    // 🔐 Login (via email)
     loginUser: builder.mutation({
-      query: ({ mobile }) => ({
+      query: ({ email }) => ({
         url: '/auth/send-otp-login',
         method: 'POST',
-        body: { mobile },
+        body: { email },
       }),
     }),
 
@@ -31,10 +31,10 @@ export const authApi = createApi({
 
     //Login OTP verification
     verifyOtpLogin: builder.mutation({
-      query: ({ mobile, otp}) => ({
+      query: ({ email, otp}) => ({
         url: '/auth/verify-otp-login',
         method: 'POST',
-        body: { mobile, otp },
+        body: { email, otp },
       }),
     }),
 

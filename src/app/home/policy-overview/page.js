@@ -43,9 +43,9 @@ export default function PolicyOverviewPage() {
   };
 
   const dropdownItems = [
-    { label: 'My Manager', onClick: () => router.push('/agent-profile') },
-    { label: 'POSP Certification', onClick: () => router.push('/posp-certification') },
-    { label: 'KYC Profile', onClick: () => router.push('/kyc') },
+    { label: 'My Manager', onClick: () => router.push("#") },
+    { label: 'POSP Certification', onClick: () => router.push('#') },
+    { label: 'KYC Profile', onClick: () => router.push('#') },
     { label: 'Log out', onClick: handleLogout },
   ];
 

@@ -78,9 +78,9 @@ const Header = ({ sellFunc }) => {
   };
 
   const dropdownItems = [
-    { label: 'My Manager', onClick: () => router.push('/agent-profile') },
-    { label: 'POSP Certification', onClick: () => router.push('/posp-certification') },
-    { label: 'KYC Profile', onClick: () => router.push('/kyc') },
+    { label: 'My Manager', onClick: () => router.push('#') },
+    { label: 'POSP Certification', onClick: () => router.push('#') },
+    { label: 'KYC Profile', onClick: () => router.push('#') },
     { label: 'Log out', onClick: handleLogout },
   ];
 
@@ -125,9 +125,9 @@ const Header = ({ sellFunc }) => {
           )}
 
           {/* Notification Icon */}
-          <div className="relative cursor-pointer">
+          {/* <div className="relative cursor-pointer">
             <FontAwesomeIcon icon={faBell} className="text-gray-600 text-xl" />
-          </div>
+          </div> */}
 
           {/* Profile Section */}
           <div className="flex items-center relative" ref={dropdownRef}>
@@ -135,20 +135,29 @@ const Header = ({ sellFunc }) => {
               className="flex items-center cursor-pointer gap-2"
               onClick={() => setIsDropdownOpen((prev) => !prev)}
             >
-              <img
-                src={profileData?.profilePhoto || "/images/header-profile.svg"}
-                alt="Profile"
-                className="w-10 h-10 rounded-full object-cover"
-              />
+              <div onClick={() => router.push('/profile/MainProfile')}>
+                {profileData?.profilePhoto ? (
+                  <img
+                    src={profileData?.profilePhoto || "N/A"}
+                    alt="Profile"
+                    className="w-10 h-10 rounded-full object-cover"
+                  />
+
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-[10px] font-medium mr-2 text-center">
+                    No Photo
+                  </div>
+                )}
+              </div>
 
               <div className="hidden md:block">
                 <div className="text-sm font-medium text-gray-800">
                   {isLoading
                     ? "Loading..."
-                    : `${profileData?.firstName || "Tarun"} ${profileData?.lastName || "Kumar"}`}
+                    : `${profileData?.firstName || "N/A"} ${profileData?.lastName || "N/A"}`}
                 </div>
                 <div className="text-xs text-gray-500">
-                  Agent (ID - {profileData?.agentId || "3421061"})
+                  Agent ({profileData?.agentId || "N/A"})
                 </div>
               </div>
 
