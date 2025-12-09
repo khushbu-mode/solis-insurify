@@ -356,11 +356,30 @@ export default function AgentProfile() {
 
   if (error) {
     console.error("Profile loading error:", error);
+    console.error("Error details:", JSON.stringify(error, null, 2));
 
     // If unauthorized, redirect to login
     if (error?.status === 401 || error?.status === 403) {
       router.push("/");
       return null;
+    }
+
+    // Check if it's a network error
+    if (error?.status === 'FETCH_ERROR' || error?.error) {
+      return (
+        <div className="p-6 mt-4">
+          <p className="text-red-500 mb-2">Network Error</p>
+          <p className="text-sm text-gray-600 mb-3">
+            Unable to connect to the server. Please check your internet connection and try again.
+          </p>
+          <button
+            onClick={() => refetch()}
+            className="px-3 py-2 bg-[#2D1E63] text-white rounded-md text-sm hover:bg-[#1f1444] transition"
+          >
+            Retry
+          </button>
+        </div>
+      );
     }
 
     return (

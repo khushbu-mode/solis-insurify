@@ -14,10 +14,12 @@ import {
   faBars,
   faTimes,
 } from '@fortawesome/free-solid-svg-icons';
+import { useGetProfileAgentQuery } from '../../redux/api/profileApi';
+import { usePathname } from 'next/navigation';
 
 const menuItems = [
   { icon: faHome, label: 'Home', children: [{ label: 'Dashboard', href: '/agent-profile' }] },
-  { icon: faUserFriends, label: 'Lead', children: [{ label: 'New Lead', href: '#' }, { label: 'Lead History', href: '#' }] },
+  { icon: faUserFriends, label: 'Lead', children: [{ label: 'Option 1', href: 'leads' }, { label: 'Option 2', href: '#' }] },
   { icon: faBriefcase, label: 'Business', children: [{ label: 'Overview', href: '#' }, { label: 'Reports', href: '#' }, { label: 'Settings', href: '#' }] },
   { icon: faFileAlt, label: 'Claim', children: [{ label: 'New Claim', href: '#' }, { label: 'Track Claim', href: '#' }] },
   { icon: faGraduationCap, label: 'Learn', children: [{ label: 'Courses', href: '#' }, { label: 'Webinars', href: '#' }] },
@@ -28,9 +30,19 @@ export default function Sidebar() {
   const [openMenus, setOpenMenus] = useState({});
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const pathname = usePathname();
 
-  // ❗ API will set this later, for now user just signed up
-  const [isRestrictedUser, setIsRestrictedUser] = useState(true);
+  // Fetch profile data to check KYC status
+  const { data: profileData } = useGetProfileAgentQuery();
+
+  // Disable sidebar on agent-profile, verification, and bank details pages
+  // Enable sidebar only when user reaches /agent dashboard
+  const isOnRestrictedPage = pathname === '/agent-profile' ||
+                              pathname?.includes('/verification') ||
+                              pathname?.includes('/add-bank-details') ||
+                              pathname === '/kyc' ||
+                              pathname === '/kyc-verification';
+  const isRestrictedUser = isOnRestrictedPage;
 
   const toggleMenu = (label) =>
     setOpenMenus((prev) => ({ ...prev, [label]: !prev[label] }));

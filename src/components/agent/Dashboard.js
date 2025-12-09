@@ -363,7 +363,7 @@ const Dashboard = () => {
               ? "text-orange-500 border-b-2 border-orange-500"
               : "text-gray-500"
           }`}
-          onClick={() => setActiveTab("Leads")}
+          onClick={() => router.push('/leads')}
         >
           <Image src="/icons/leadIcon.svg" width={22} height={22} alt="Leads" />
           <span>Leads</span>
@@ -412,93 +412,6 @@ const Dashboard = () => {
               Call scheduled with Anita Sharma — 
               <span className="font-normal text-[12px] text-gray-900"> 4:30 PM today.</span>
             </p>
-          </div>
-        </>
-      )}
-
-
-      {/* ==================== LEADS TAB ==================== */}
-      {activeTab === "Leads" && (
-        <>
-          {/* Lead 1 */}
-          <div className="bg-gray-50 rounded-lg p-4 mb-3">
-            <div className="flex justify-between items-start mb-3">
-              <p className="font-semibold text-gray-900 text-base">Rajat Singh</p>
-              <span className="bg-white border border-gray-300 text-gray-700 text-xs px-3 py-1 rounded font-medium">
-                Motor
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4 text-gray-600 text-xs mb-3">
-              <div className="flex items-center gap-1">
-                <Image src="/icons/file.svg" width={14} height={14} alt="file" />
-                <span>Car Insurance</span>
-              </div>
-
-              <div className="flex items-center gap-1 whitespace-nowrap">
-                <Image src="/icons/time.svg" width={14} height={14} alt="time" />
-                <span>Premium Due in 26 days</span>
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center">
-              <p className="text-sm text-gray-700">Proposal in Progress</p>
-              <span className="text-orange-500 text-lg">→</span>
-            </div>
-          </div>
-
-          {/* Lead 2 */}
-          <div className="bg-gray-50 rounded-lg p-4 mb-3">
-            <div className="flex justify-between items-start mb-3">
-              <p className="font-semibold text-gray-900 text-base">Rahul</p>
-              <span className="bg-white border border-gray-300 text-gray-700 text-xs px-3 py-1 rounded font-medium">
-                Health
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4 text-gray-600 text-xs mb-3">
-              <div className="flex items-center gap-1">
-                <Image src="/icons/file.svg" width={14} height={14} alt="file" />
-                <span>Health</span>
-              </div>
-
-              <div className="flex items-center gap-1 whitespace-nowrap">
-                <Image src="/icons/time.svg" width={14} height={14} alt="user" />
-                <span>Age 45</span>
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center">
-              <p className="text-sm text-gray-700">Proposal in Progress</p>
-              <span className="text-orange-500 text-lg">→</span>
-            </div>
-          </div>
-
-          {/* Lead 3 */}
-          <div className="bg-gray-50 rounded-lg p-4">
-            <div className="flex justify-between items-start mb-3">
-              <p className="font-semibold text-gray-900 text-base">Vishal</p>
-              <span className="bg-white border border-gray-300 text-gray-700 text-xs px-3 py-1 rounded font-medium">
-                Life
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4 text-gray-600 text-xs mb-3">
-              <div className="flex items-center gap-1">
-                <Image src="/icons/file.svg" width={14} height={14} alt="file" />
-                <span>Term Plan</span>
-              </div>
-
-              <div className="flex items-center gap-1 whitespace-nowrap">
-                <Image src="/icons/time.svg" width={14} height={14} alt="user" />
-                <span>Age 45</span>
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center">
-              <p className="text-sm text-gray-700">Proposal in Progress</p>
-              <span className="text-orange-500 text-lg">→</span>
-            </div>
           </div>
         </>
       )}
