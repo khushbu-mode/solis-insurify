@@ -18,7 +18,7 @@ import { useGetProfileAgentQuery } from '../../redux/api/profileApi';
 import { usePathname } from 'next/navigation';
 
 const menuItems = [
-  { icon: faHome, label: 'Home', children: [{ label: 'Dashboard', href: '/agent-profile' }] },
+  { icon: faHome, label: 'Home', children: [{ label: 'Dashboard', href: '/agent' }] },
   { icon: faUserFriends, label: 'Lead', children: [{ label: 'Option 1', href: 'leads' }, { label: 'Option 2', href: '#' }] },
   { icon: faBriefcase, label: 'Business', children: [{ label: 'Overview', href: '#' }, { label: 'Reports', href: '#' }, { label: 'Settings', href: '#' }] },
   { icon: faFileAlt, label: 'Claim', children: [{ label: 'New Claim', href: '#' }, { label: 'Track Claim', href: '#' }] },
@@ -35,19 +35,35 @@ export default function Sidebar() {
   // Fetch profile data to check KYC status
   const { data: profileData } = useGetProfileAgentQuery();
 
-  // Disable sidebar on agent-profile, verification, and bank details pages
-  // Enable sidebar only when user reaches /agent dashboard
-  const isOnRestrictedPage = pathname === '/agent-profile' ||
-                              pathname?.includes('/verification') ||
-                              pathname?.includes('/add-bank-details') ||
-                              pathname === '/kyc' ||
-                              pathname === '/kyc-verification';
-  const isRestrictedUser = isOnRestrictedPage;
+  // Check if user has visited agent dashboard
+  const hasVisitedDashboard = typeof window !== 'undefined'
+    ? localStorage.getItem('hasVisitedAgentDashboard') === 'true'
+    : false;
+
+  // Pages where sidebar should ALWAYS be disabled
+  const alwaysRestrictedPages = pathname === '/profile/MainProfile' ||
+                                pathname === '/agent-profile' ||
+                                pathname?.includes('/verification') ||
+                                pathname?.includes('/add-bank-details') ||
+                                pathname === '/kyc' ||
+                                pathname === '/kyc-verification' ||
+                                pathname === '/agent/training/life' ||
+                                pathname === '/agent/training/life/start-assessment';
+
+  // Sidebar is restricted on always restricted pages
+  const isRestrictedUser = alwaysRestrictedPages;
 
   const toggleMenu = (label) =>
     setOpenMenus((prev) => ({ ...prev, [label]: !prev[label] }));
 
   const handleSidebarToggle = () => setSidebarOpen((prev) => !prev);
+
+  // Set localStorage flag when user visits /agent dashboard
+  useEffect(() => {
+    if (typeof window !== 'undefined' && pathname === '/agent') {
+      localStorage.setItem('hasVisitedAgentDashboard', 'true');
+    }
+  }, [pathname]);
 
   // Track desktop breakpoint (important for SSR-safe rendering)
   useEffect(() => {

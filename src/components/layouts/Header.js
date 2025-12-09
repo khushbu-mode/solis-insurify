@@ -33,7 +33,10 @@ const Header = ({ sellFunc }) => {
         pathname === '/kyc' ||
         pathname === '/kyc-verification' ||
         pathname?.includes('/verification') ||
-        pathname?.includes('/add-bank-details');
+        pathname?.includes('/add-bank-details') ||
+        pathname?.includes('/profile/MainProfile') ||
+        pathname?.includes('/agent/training/life') ||
+        pathname?.includes('/agent/training/life/start-assessment');
 
       if (isProfileOrVerificationPage) {
         setShowSellButton(false);

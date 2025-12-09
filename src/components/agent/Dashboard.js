@@ -352,7 +352,9 @@ const Dashboard = () => {
           }`}
           onClick={() => setActiveTab("Recent")}
         >
-          <Image src="/icons/recentIcon.svg" width={20} height={20} alt="Recent" />
+          <div className={activeTab === "Recent" ? "[filter:invert(48%)_sepia(79%)_saturate(2476%)_hue-rotate(0deg)_brightness(98%)_contrast(104%)]" : "opacity-100"}>
+            <Image src="/icons/recentIcon.svg" width={20} height={20} alt="Recent" />
+          </div>
           <span>Recent</span>
         </button>
 
@@ -363,9 +365,11 @@ const Dashboard = () => {
               ? "text-orange-500 border-b-2 border-orange-500"
               : "text-gray-500"
           }`}
-          onClick={() => router.push('/leads')}
+          onClick={() => setActiveTab("Leads")}
         >
-          <Image src="/icons/leadIcon.svg" width={22} height={22} alt="Leads" />
+          <div className={activeTab === "Leads" ? "[filter:invert(48%)_sepia(79%)_saturate(2476%)_hue-rotate(0deg)_brightness(98%)_contrast(104%)]" : "opacity-100"}>
+            <Image src="/icons/leadIcon.svg" width={22} height={22} alt="Leads" />
+          </div>
           <span>Leads</span>
         </button>
 
@@ -378,7 +382,9 @@ const Dashboard = () => {
           }`}
           onClick={() => setActiveTab("Claims")}
         >
-          <Image src="/icons/clamIcon.svg" width={22} height={22} alt="Claims" />
+          <div className={activeTab === "Claims" ? "[filter:invert(48%)_sepia(79%)_saturate(2476%)_hue-rotate(0deg)_brightness(98%)_contrast(104%)]" : "opacity-100"}>
+            <Image src="/icons/clamIcon.svg" width={22} height={22} alt="Claims" />
+          </div>
           <span>Claims</span>
         </button>
 
@@ -416,6 +422,86 @@ const Dashboard = () => {
         </>
       )}
 
+
+      {/* ==================== LEADS TAB ==================== */}
+      {activeTab === "Leads" && (
+        <>
+          {/* Lead Card 1 */}
+          <div className="bg-white border border-gray-200 rounded-lg p-4 mb-3">
+            <div className="flex justify-between items-start mb-2">
+              <h3 className="text-base font-semibold text-gray-900">Rajat Singh</h3>
+              <span className="px-3 py-1 bg-white border border-gray-300 rounded text-xs font-medium text-gray-700">
+                Motor
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-gray-600 mb-2">
+              <div className="flex items-center gap-1">
+                <Image src="/icons/file.svg" width={12} height={12} alt="insurance" />
+                <span>Car Insurance</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Premium Due in 26 days</span>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-700">Proposal in Progress</p>
+          </div>
+
+          {/* Lead Card 2 */}
+          <div className="bg-white border border-gray-200 rounded-lg p-4 mb-3">
+            <div className="flex justify-between items-start mb-2">
+              <h3 className="text-base font-semibold text-gray-900">Rahul</h3>
+              <span className="px-3 py-1 bg-white border border-gray-300 rounded text-xs font-medium text-gray-700">
+                Health
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-gray-600 mb-2">
+              <div className="flex items-center gap-1">
+                <Image src="/icons/file.svg" width={12} height={12} alt="insurance" />
+                <span>Health</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span>Age 45</span>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-700">Proposal in Progress</p>
+          </div>
+
+          {/* Lead Card 3 */}
+          <div className="bg-white border border-gray-200 rounded-lg p-4">
+            <div className="flex justify-between items-start mb-2">
+              <h3 className="text-base font-semibold text-gray-900">Vishal</h3>
+              <span className="px-3 py-1 bg-white border border-gray-300 rounded text-xs font-medium text-gray-700">
+                Life
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-gray-600 mb-2">
+              <div className="flex items-center gap-1">
+                <Image src="/icons/file.svg" width={12} height={12} alt="insurance" />
+                <span>Term Plan</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span>Age 45</span>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-700">Proposal in Progress</p>
+          </div>
+        </>
+      )}
 
       {/* ==================== CLAIMS TAB ==================== */}
       {activeTab === "Claims" && (
@@ -463,12 +549,12 @@ const Dashboard = () => {
   <div className="flex justify-between items-start gap-10">
 
     {/* Left: Premium by Product Type (60%) */}
-    <div className="flex-1">
+    <div className="w-[63%]">
       <h2 className="text-lg font-semibold text-gray-900 mb-3">
         Premium by Product Type
       </h2>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 h-[380px] w-[620px]">
+      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 h-[380px]">
         <div className="flex items-start gap-8">
           {/* Donut Chart */}
           <div className="flex-shrink-0">
@@ -522,13 +608,13 @@ const Dashboard = () => {
       </div>
     </div>
 
-    {/* Right: Quick Actions (40% - fixed 380px) */}
-    <div className="w-[380px] flex-shrink-0">
+    {/* Right: Quick Actions (40%) */}
+    <div className="w-[41%]">
       <h2 className="text-lg font-semibold text-gray-900 mb-3 ">
         Quick Actions
       </h2>
 
-      <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 h-[380px] w-[400px]">
+      <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 h-[380px]">
         <div className="flex flex-col gap-2.5 h-full justify-between">
           {/* Upcoming Premium Due */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-2 flex items-center justify-between cursor-pointer hover:shadow-md transition">

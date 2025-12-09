@@ -489,7 +489,7 @@ export default function AgentProfile() {
               <p className="text-[13px] text-[#6B7280] mb-1">Manager Name</p>
               <p className="text-[14px] text-[#6B7280]">{manager}</p>
             </div>
-            <Info size={18} className="text-gray-400 mt-4 cursor-help" />
+            {/* <Info size={18} className="text-gray-400 mt-4 cursor-help" /> */}
           </div>
 
           <InfoBlock label="Referred By" value={referredBy} />

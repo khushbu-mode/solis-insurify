@@ -106,7 +106,7 @@ export default function KycVerificationPage() {
 
         <div className="flex items-center gap-4">
           <button
-            onClick={() => router.push("/agent")}
+            // onClick={() => router.push("/agent")}
             className="text-[14px] text-[#2563EB] font-medium hover:underline"
           >
             Go to Home
