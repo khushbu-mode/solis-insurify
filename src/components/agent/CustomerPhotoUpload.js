@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import Header from "../layouts/Header";
+import CustomerPhotoConfirm from "./CustomerPhotoConfirm";
 
 const CustomerPhotoUpload = ({ isOpen, onClose }) => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   if (!isOpen) return null;
 
@@ -45,9 +47,17 @@ const CustomerPhotoUpload = ({ isOpen, onClose }) => {
 
   const handleProceed = () => {
     if (selectedImage) {
-      console.log("Proceeding with image:", selectedImage);
-      // Handle image upload/verification logic here
+      setIsConfirmOpen(true);
     }
+  };
+
+  const handleConfirm = () => {
+    console.log("Confirmed with image:", selectedImage);
+    // Handle final confirmation logic here
+  };
+
+  const handleEdit = () => {
+    setIsConfirmOpen(false);
   };
 
   return (
@@ -59,8 +69,8 @@ const CustomerPhotoUpload = ({ isOpen, onClose }) => {
         {/* Main Content */}
         <div className="max-w-4xl mx-auto px-6 py-8">
           {/* Back Button and Title */}
-          <div className="mb-6 mt-15 border-b pb-4">
-            <div className="flex items-center gap-2 text-gray-700 mb-2">
+          <div className="mb-6 mt-15 border-b pb-3">
+            <div className="flex items-center gap-2 text-gray-700 mb-0">
               <button
                 onClick={onClose}
                 className="hover:text-gray-900"
@@ -71,7 +81,7 @@ const CustomerPhotoUpload = ({ isOpen, onClose }) => {
                 Provide Customer Photo
               </h2>
             </div>
-            <p className="text-gray-600 text-[16px] font-regular">
+            <p className="text-gray-600 text-[16px] font-regular ml-8">
               Please upload customer's photo for verification.
             </p>
           </div>
@@ -88,14 +98,8 @@ const CustomerPhotoUpload = ({ isOpen, onClose }) => {
                   <img
                     src={previewUrl}
                     alt="Preview"
-                    className="max-w-full max-h-64 rounded-lg mb-4"
+                    className="w-auto h-64 object-contain rounded-lg"
                   />
-                  <button
-                    onClick={handleBrowseClick}
-                    className="text-blue-600 text-sm hover:underline"
-                  >
-                    Change Image
-                  </button>
                 </div>
               ) : (
                 <div className="flex flex-col items-center">
@@ -142,23 +146,35 @@ const CustomerPhotoUpload = ({ isOpen, onClose }) => {
               />
             </div>
 
-            {/* Proceed Button */}
-            <div className="mt-6 flex justify-center">
-              <button
-                onClick={handleProceed}
-                disabled={!selectedImage}
-                className={`px-8 py-3 rounded-lg font-medium transition-colors ${
-                  selectedImage
-                    ? "bg-[#2D3691] text-white hover:bg-indigo-700"
-                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                }`}
-              >
-                Proceed to verify
-              </button>
-            </div>
+            {/* Buttons - Show only when image is selected */}
+            {previewUrl && (
+              <div className="mt-6 flex justify-center gap-4">
+                <button
+                  onClick={handleProceed}
+                  className="bg-[#2D3691] text-white px-8 py-3 rounded-lg font-medium hover:bg-indigo-700 transition-colors"
+                >
+                  Proceed to verify
+                </button>
+                <button
+                  onClick={handleBrowseClick}
+                  className="bg-white text-gray-700 border border-gray-300 px-8 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                >
+                  Change Photo
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Customer Photo Confirm Page */}
+      <CustomerPhotoConfirm
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        photoUrl={previewUrl}
+        onEdit={handleEdit}
+        onConfirm={handleConfirm}
+      />
     </div>
   );
 };
