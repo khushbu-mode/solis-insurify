@@ -2,16 +2,40 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import contact from "../../../public/icons/contact.svg";
-import setReminder from "../../../public/icons/setReminder.svg";
+import { useRouter } from 'next/navigation';
+import contact from "../../../../public/icons/contact.svg";
+import setReminder from "../../../../public/icons/setReminder.svg";
+import SetReminderPopUp from './SetReminderPopUp';
 
 const LeadsPage = () => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("All Leads");
   const [selectedFilters, setSelectedFilters] = useState({
     day: ['Today Leads'],
     smartFilters: ['All (Default Last Updated)', 'Renewable Due (Past Customers)', 'Closed'],
     productCategories: ['Bike', 'Commercial Vehicle', 'Health']
   });
+  const [isReminderPopupOpen, setIsReminderPopupOpen] = useState(false);
+  const [selectedLead, setSelectedLead] = useState(null);
+
+  const handleSetReminder = (lead) => {
+    setSelectedLead(lead);
+    setIsReminderPopupOpen(true);
+  };
+
+  const handleViewLead = (lead) => {
+    // Navigate to the lead details page with query params
+    const params = new URLSearchParams({
+      id: lead.id,
+      name: lead.name,
+      vehicleNumber: lead.vehicleNumber || '',
+      vehicleInfo: lead.vehicleInfo || '',
+      type: lead.type,
+      icon: lead.icon,
+      amount: lead.amount,
+    });
+    router.push(`/leads/leads-details?${params.toString()}`);
+  };
 
   // Sample leads data
   const leadsData = [
@@ -150,14 +174,20 @@ const LeadsPage = () => {
             <span className="text-sm font-medium text-gray-700">{lead.type}</span>
           </div>
           <div className="flex gap-2">
-            <button className="text-xs text-[#54B0FF] border border-[#54B0FF] px-3 py-1 rounded hover:bg-blue-50">
+            <button
+              onClick={() => handleViewLead(lead)}
+              className="text-xs text-[#54B0FF] border border-[#54B0FF] px-3 py-1 rounded hover:bg-blue-50"
+            >
               View
             </button>
             <button className="text-xs text-[#00A619] border border-[#00A619] px-3 py-1 rounded hover:bg-green-50 flex items-center gap-1">
               <Image src={contact} width={12} height={12} alt='contact' />
               Contact
             </button>
-            <button className="text-xs text-[#E0AF12] border border-[#E0AF12] px-3 py-1 rounded hover:bg-yellow-50 flex items-center gap-1">
+            <button
+              onClick={() => handleSetReminder(lead)}
+              className="text-xs text-[#E0AF12] border border-[#E0AF12] px-3 py-1 rounded hover:bg-yellow-50 flex items-center gap-1"
+            >
               <Image src={setReminder} width={12} height={12} alt='set-reminder' />
               Set Reminder
             </button>
@@ -196,7 +226,7 @@ const LeadsPage = () => {
   );
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50 mt-16">
+    <div className="flex flex-col h-screen  mt-16">
       {/* Top Header - Sticky */}
       <div className=" sticky top-16 z-20">
         <div className="px-6 py-4 border-b border-gray-200">
@@ -207,7 +237,7 @@ const LeadsPage = () => {
       {/* Main Content Area with Two Columns */}
       <div className="flex flex-1 overflow-hidden gap-6 p-6">
         {/* Left Column - Filters Section */}
-        <div className="w-80 bg-white border border-gray-200 rounded-lg overflow-y-auto h-full flex-shrink-0 scrollbar-hide">
+        <div className="w-80 bg-[#FFFFFF] border border-gray-200 rounded-lg overflow-y-auto h-full flex-shrink-0 scrollbar-hide">
           {/* Filters Header */}
           <div className="sticky top-0 bg-white z-10 px-6 py-3 border-b border-gray-200 flex justify-between items-center">
             <h2 className="text-base font-semibold text-gray-900">Filters</h2>
@@ -413,14 +443,20 @@ const LeadsPage = () => {
                         <span className="text-sm font-medium text-gray-800">{customer.type}</span>
                       </div>
                       <div className="flex gap-2">
-                        <button className="text-xs text-[#54B0FF] border border-[#54B0FF] px-3 py-1 rounded hover:bg-blue-50">
+                        <button
+                          onClick={() => handleViewLead(customer)}
+                          className="text-xs text-[#54B0FF] border border-[#54B0FF] px-3 py-1 rounded hover:bg-blue-50"
+                        >
                           View
                         </button>
                         <button className="text-xs text-[#00A619] border border-[#00A619] px-3 py-1 rounded hover:bg-green-50 flex items-center gap-1">
                           <Image src={contact} width={12} height={12} alt='contact' />
                           Contact
                         </button>
-                        <button className="text-xs text-[#E0AF12] border border-[#E0AF12] px-3 py-1 rounded hover:bg-yellow-50 flex items-center gap-1">
+                        <button
+                          onClick={() => handleSetReminder(customer)}
+                          className="text-xs text-[#E0AF12] border border-[#E0AF12] px-3 py-1 rounded hover:bg-yellow-50 flex items-center gap-1"
+                        >
                           <Image src={setReminder} width={12} height={12} alt='set-reminder' />
                           Set Reminder
                         </button>
@@ -455,6 +491,14 @@ const LeadsPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Set Reminder Popup */}
+      <SetReminderPopUp
+        isOpen={isReminderPopupOpen}
+        onClose={() => setIsReminderPopupOpen(false)}
+        customerName={selectedLead?.name}
+        leadType={selectedLead?.type}
+      />
     </div>
   );
 };

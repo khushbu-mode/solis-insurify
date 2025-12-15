@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Header from '../../layouts/Header';
 
 export default function StartAssessment() {
   // ----- STATIC QUESTIONS -----
@@ -164,7 +165,9 @@ export default function StartAssessment() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 mt-8">
+    <>
+      <Header />
+      <div className="max-w-4xl mx-auto p-6 mt-20">
 
       {/* PROGRESS BAR */}
       <div className="mb-4">
@@ -564,5 +567,6 @@ export default function StartAssessment() {
         </div>
       )}
     </div>
+    </>
   );
 }
