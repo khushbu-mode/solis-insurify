@@ -19,9 +19,9 @@ import { usePathname } from 'next/navigation';
 
 const menuItems = [
   { icon: faHome, label: 'Home', children: [{ label: 'Dashboard', href: '/agent' }] },
-  { icon: faUserFriends, label: 'Lead', children: [{ label: 'Option 1', href: 'leads' }, { label: 'Option 2', href: '#' }] },
-  { icon: faBriefcase, label: 'Business', children: [{ label: 'Overview', href: '#' }, { label: 'Reports', href: '#' }, { label: 'Settings', href: '#' }] },
-  { icon: faFileAlt, label: 'Claim', children: [{ label: 'New Claim', href: '#' }, { label: 'Track Claim', href: '#' }] },
+  { icon: faUserFriends, label: 'Lead', children: [{ label: 'Option 1', href: '/  leads' }, { label: 'Option 2', href: '#' }] },
+  { icon: faBriefcase, label: 'Business', children: [{ label: 'Overview', href: '/agent/business' }, ] },
+  { icon: faFileAlt, label: 'Claim', children: [{ label: 'Claims', href: '/claim' }] },
   { icon: faGraduationCap, label: 'Learn', children: [{ label: 'Courses', href: '#' }, { label: 'Webinars', href: '#' }] },
   { icon: faQuestionCircle, label: 'Help', children: [{ label: 'FAQs', href: '#' }, { label: 'Support', href: '#' }] },
 ];
