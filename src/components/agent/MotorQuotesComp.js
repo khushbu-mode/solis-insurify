@@ -3,11 +3,17 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Share2, ChevronDown, Plus, Edit } from "lucide-react";
+import { usePathname } from "next/navigation";
+import Header from "../layouts/Header";
 import ActivityPointSheet from "./ActivityPointSheet";
 import VehicleDetailsPopup from "./VehicleDetailsPopup";
 import KYCPage from "./KYCPage";
 
 const MotorQuotesComp = () => {
+  const pathname = usePathname();
+
+  // Check if it's car or motor based on URL
+  const isCar = pathname?.includes('/car');
   const [selectedPolicyType, setSelectedPolicyType] = useState("comprehensive");
   const [minIDV, setMinIDV] = useState(true);
   const [maxIDV, setMaxIDV] = useState(false);
@@ -109,8 +115,11 @@ const MotorQuotesComp = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-20">
-      <div className="flex gap-6 max-w-[1400px] mx-auto px-6 py-6">
+    <div className="flex h-screen bg-white">
+      <div className="flex-1 flex flex-col">
+        <Header />
+        <main className="flex-1 overflow-y-auto mt-16 bg-gray-50">
+          <div className="flex gap-6 max-w-[1400px] mx-auto px-6 py-6">
         {/* Left Panel - Customize Policy - 30% */}
         <div className="w-[25%]">
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
@@ -296,7 +305,7 @@ const MotorQuotesComp = () => {
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h1 className="text-[26px] font-medium text-[#000000] mb-1">
-                  5 Comprehensive Motor Quotes for Hero Honda Passion Pro
+                  5 Comprehensive {isCar ? 'Car' : 'Motor'} Quotes for Hero Honda Passion Pro
                 </h1>
                 <p className="text-[18px] text-medium text-[#000000]">Order ID - MTP4562</p>
               </div>
@@ -469,25 +478,27 @@ const MotorQuotesComp = () => {
             ))}
           </div>
         </div>
+          </div>
+        </main>
+
+        {/* Activity Point Sheet Popup */}
+        <ActivityPointSheet
+          isOpen={isActivityPointsOpen}
+          onClose={() => setIsActivityPointsOpen(false)}
+        />
+
+        {/* Vehicle Details Popup */}
+        <VehicleDetailsPopup
+          isOpen={isVehicleDetailsOpen}
+          onClose={() => setIsVehicleDetailsOpen(false)}
+        />
+
+        {/* KYC Page */}
+        <KYCPage
+          isOpen={isKYCPageOpen}
+          onClose={() => setIsKYCPageOpen(false)}
+        />
       </div>
-
-      {/* Activity Point Sheet Popup */}
-      <ActivityPointSheet
-        isOpen={isActivityPointsOpen}
-        onClose={() => setIsActivityPointsOpen(false)}
-      />
-
-      {/* Vehicle Details Popup */}
-      <VehicleDetailsPopup
-        isOpen={isVehicleDetailsOpen}
-        onClose={() => setIsVehicleDetailsOpen(false)}
-      />
-
-      {/* KYC Page */}
-      <KYCPage
-        isOpen={isKYCPageOpen}
-        onClose={() => setIsKYCPageOpen(false)}
-      />
     </div>
   );
 };

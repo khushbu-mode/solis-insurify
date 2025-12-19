@@ -1,5 +1,5 @@
 import MainLayout from '@components/layouts/MainLayouts'
-import SellCategoriesComp from '../../../components/agent/SellCategoriesComp'
+import SellCategoriesComp from '../../../components/agent/Sell/SellCategoriesComp'
 
 const SellCategories = () => {
     return (

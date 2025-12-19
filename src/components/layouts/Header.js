@@ -25,8 +25,6 @@ const Header = ({ sellFunc }) => {
   // Check if user has visited agent dashboard
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const hasVisitedDashboard = localStorage.getItem('hasVisitedAgentDashboard');
-
       // Hide Sell button on agent-profile, verification, and bank details pages
       const isProfileOrVerificationPage =
         pathname === '/agent-profile' ||
@@ -40,16 +38,7 @@ const Header = ({ sellFunc }) => {
 
       if (isProfileOrVerificationPage) {
         setShowSellButton(false);
-        return;
-      }
-
-      if (hasVisitedDashboard === 'true') {
-        setShowSellButton(true);
-      }
-
-      // If currently on agent dashboard, set the flag
-      if (pathname === '/agent') {
-        localStorage.setItem('hasVisitedAgentDashboard', 'true');
+      } else {
         setShowSellButton(true);
       }
     }
@@ -110,8 +99,8 @@ const Header = ({ sellFunc }) => {
 
         {/* Right Side - Sell Button, Notification, Profile */}
         <div className="flex items-center gap-4">
-          {/* Sell Button - Show only after visiting agent dashboard */}
-          {showSellButton && profileData && (
+          {/* Sell Button - Show on all pages except profile/verification pages */}
+          {showSellButton && (
             <button
               onClick={() => router.push('/agent/sell-categories')}
               className="flex items-center gap-2 bg-[#FF6B35] text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#e55a2b] transition whitespace-nowrap"

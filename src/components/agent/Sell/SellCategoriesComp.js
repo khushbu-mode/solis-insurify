@@ -6,28 +6,28 @@ const SellCategoriesComp = () => {
     {
       title: 'Motor Products',
       items: [
-        { label: 'Motor', icon: '/categories/moto.png',route:"/motor" },
-        { label: 'Car', icon: '/categories/car.png',route:"/motor" },
-        { label: 'Commercial', icon: '/categories/truck.png',route:"/motor" },
+        { label: 'Motor', icon: '/categories/moto.png',route:"/agent/sell-categories/motor" },
+        { label: 'Car', icon: '/categories/car.png',route:"/agent/sell-categories/car" },
+        { label: 'Commercial', icon: '/categories/truck.png',route:"/agent/sell-categories/commercial" },
       ],
     },
     {
       title: 'Life Products',
-      items: [{ label: 'Life', icon: '/categories/life.png',route:"/motor" }],
+      items: [{ label: 'Life', icon: '/categories/life.png',route:"/agent/sell-categories/life" }],
     },
     {
       title: 'Health Products',
       items: [
-        { label: 'Health', icon: '/categories/health.png',route:"/motor" },
-        { label: 'Personal Accidental', icon: '/categories/personal.png',route:"/motor" },
-        { label: 'Group', icon: '/categories/group.png',route:"/motor" },
-        { label: 'Travel', icon: '/categories/group.png',route:"/motor" },
+        { label: 'Health', icon: '/categories/health.png',route:"/agent/sell-categories/health" },
+        { label: 'Personal Accidental', icon: '/categories/personal.png',route:"/agent/sell-categories/personal-accidental" },
+        { label: 'Group', icon: '/categories/group.png',route:"/agent/sell-categories/group" },
+        { label: 'Travel', icon: '/categories/group.png',route:"/agent/sell-categories/travel" },
 
       ],
     },
     {
       title: 'Non Motor Products',
-      items: [{ label: 'Non Motor', icon: '/categories/nonmotor.png',route:"/motor" }],
+      items: [{ label: 'Non Motor', icon: '/categories/nonmotor.png',route:"/agent/sell-categories/non-motor" }],
     },
   ];
 

@@ -37,6 +37,7 @@ const Login = () => {
 
     } catch (err) {
       console.error("Login failed:", err);
+      alert(err?.data?.message || err?.message || "Login failed. Please check your connection and try again.");
     }
   };
 

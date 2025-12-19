@@ -18,12 +18,12 @@ import { useGetProfileAgentQuery } from '../../redux/api/profileApi';
 import { usePathname } from 'next/navigation';
 
 const menuItems = [
-  { icon: faHome, label: 'Home', children: [{ label: 'Dashboard', href: '/agent' }] },
-  { icon: faUserFriends, label: 'Lead', children: [{ label: 'Option 1', href: '/  leads' }, { label: 'Option 2', href: '#' }] },
-  { icon: faBriefcase, label: 'Business', children: [{ label: 'Overview', href: '/agent/business' }, ] },
-  { icon: faFileAlt, label: 'Claim', children: [{ label: 'Claims', href: '/claim' }] },
-  { icon: faGraduationCap, label: 'Learn', children: [{ label: 'Courses', href: '#' }, { label: 'Webinars', href: '#' }] },
-  { icon: faQuestionCircle, label: 'Help', children: [{ label: 'FAQs', href: '#' }, { label: 'Support', href: '#' }] },
+  { icon: faHome, label: 'Home', href: '/agent' },
+  { icon: faUserFriends, label: 'Lead', href: '/leads' },
+  { icon: faBriefcase, label: 'Business', href: '/agent/business' },
+  { icon: faFileAlt, label: 'Claim', href: '/claim' },
+  { icon: faGraduationCap, label: 'Learn', href: '/learn' },
+  { icon: faQuestionCircle, label: 'Help', href: '/help' },
 ];
 
 export default function Sidebar() {
@@ -75,7 +75,7 @@ export default function Sidebar() {
   }, []);
 
   // ❗ Fields disabled for new/signup users
-  const restrictedLabels = ['Home', 'Lead', 'Business', 'Claim', 'Learn', 'Help'];
+  const restrictedLabels = ['Dashboard', 'Lead', 'Business', 'Claim', 'Learn', 'Help'];
 
   // Add disabled flags to menu items
   const finalMenuItems = menuItems.map((item) => ({
@@ -120,48 +120,33 @@ export default function Sidebar() {
             </li> */}
 
             {/* Sidebar Menu Items */}
-            {finalMenuItems.map(({ icon, label, children, disabled }) => (
+            {finalMenuItems.map(({ icon, label, href, disabled }) => (
               <li key={label}>
-                <button
-                  onClick={() => !disabled && children && toggleMenu(label)}
-                  disabled={disabled}
-                  className={`w-full flex items-center px-6 py-3 
+                <a
+                  href={disabled ? undefined : href}
+                  className={`w-full flex items-center justify-between px-6 py-3
                     ${
                       disabled
-                        ? 'text-gray-300 cursor-not-allowed'
+                        ? 'text-gray-300 cursor-not-allowed pointer-events-none p-5'
                         : 'text-gray-700 hover:bg-gray-100'
                     }
+                    ${pathname === href ? 'bg-[#EAEBF4] text-[#2D3691]' : ''}
                   `}
                 >
-                  <FontAwesomeIcon
-                    icon={icon}
-                    className={`mr-3 ${disabled ? 'text-gray-300' : 'text-gray-500'}`}
-                  />
-                  <span className="flex-1 text-left">{label}</span>
-
-                  {children && !disabled && (
+                  <div className="flex items-center">
                     <FontAwesomeIcon
-                      icon={openMenus[label] ? faChevronDown : faChevronRight}
-                      className="text-xs text-gray-400"
+                      icon={icon}
+                      className={`mr-3 ${disabled ? 'text-gray-300' : pathname === href ? 'text-[#2D3691]' : 'text-gray-500'}`}
+                    />
+                    <span className="text-left">{label}</span>
+                  </div>
+                  {!disabled && (
+                    <FontAwesomeIcon
+                      icon={faChevronRight}
+                      className={`text-xs ${pathname === href ? 'text-[#2D3691]' : 'text-gray-400'}`}
                     />
                   )}
-                </button>
-
-                {/* Child Menu (Only if not disabled) */}
-                {children && openMenus[label] && !disabled && (
-                  <ul className="ml-10 text-sm text-gray-600">
-                    {children.map((child) => (
-                      <li key={child.label}>
-                        <a
-                          href={child.href}
-                          className="block px-4 py-2 hover:bg-gray-100 rounded"
-                        >
-                          {child.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                </a>
               </li>
             ))}
           </ul>
