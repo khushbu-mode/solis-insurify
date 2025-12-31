@@ -87,8 +87,7 @@ const MotorVehicleDetailsComp = () => {
                       value="comprehensive"
                       checked={policyType === 'comprehensive'}
                       onChange={(e) => setPolicyType(e.target.value)}
-                      className="w-4 h-4 text-[#FF6B35] border-gray-300 focus:ring-[#FF6B35] accent-[#FF6B35]"
-                      style={{ accentColor: '#FF6B35' }}
+                      className="w-[18px] h-[18px] cursor-pointer appearance-none border-2 border-gray-400 rounded-full checked:border-[6px] checked:border-[#FF6B35] focus:outline-none focus:ring-0 transition-all"
                     />
                     <label
                       htmlFor="comprehensive"
@@ -107,8 +106,7 @@ const MotorVehicleDetailsComp = () => {
                       value="thirdParty"
                       checked={policyType === 'thirdParty'}
                       onChange={(e) => setPolicyType(e.target.value)}
-                      className="w-4 h-4 text-[#FF6B35] border-gray-300 focus:ring-[#FF6B35] accent-[#FF6B35]"
-                      style={{ accentColor: '#FF6B35' }}
+                      className="w-[18px] h-[18px] cursor-pointer appearance-none border-2 border-gray-400 rounded-full checked:border-[6px] checked:border-[#FF6B35] focus:outline-none focus:ring-0 transition-all"
                     />
                     <label
                       htmlFor="thirdParty"
@@ -176,8 +174,7 @@ const MotorVehicleDetailsComp = () => {
                               value="comprehensive"
                               checked={previousPolicyType === 'comprehensive'}
                               onChange={(e) => setPreviousPolicyType(e.target.value)}
-                              className="w-4 h-4 text-[#FF6B35] border-gray-300 focus:ring-[#FF6B35] accent-[#FF6B35]"
-                              style={{ accentColor: '#FF6B35' }}
+                              className="w-[18px] h-[18px] cursor-pointer appearance-none border-2 border-gray-400 rounded-full checked:border-[6px] checked:border-[#FF6B35] focus:outline-none focus:ring-0 transition-all"
                             />
                             <label
                               htmlFor="prevComprehensive"
@@ -196,8 +193,7 @@ const MotorVehicleDetailsComp = () => {
                               value="thirdParty"
                               checked={previousPolicyType === 'thirdParty'}
                               onChange={(e) => setPreviousPolicyType(e.target.value)}
-                              className="w-4 h-4 text-[#FF6B35] border-gray-300 focus:ring-[#FF6B35] accent-[#FF6B35]"
-                              style={{ accentColor: '#FF6B35' }}
+                              className="w-[18px] h-[18px] cursor-pointer appearance-none border-2 border-gray-400 rounded-full checked:border-[6px] checked:border-[#FF6B35] focus:outline-none focus:ring-0 transition-all"
                             />
                             <label
                               htmlFor="prevThirdParty"
@@ -227,8 +223,7 @@ const MotorVehicleDetailsComp = () => {
                                   value="no"
                                   checked={madeClaimsPreviousYear === 'no'}
                                   onChange={(e) => setMadeClaimsPreviousYear(e.target.value)}
-                                  className="w-4 h-4 text-[#FF6B35] border-gray-300 focus:ring-[#FF6B35] accent-[#FF6B35]"
-                                  style={{ accentColor: '#FF6B35' }}
+                                  className="w-[18px] h-[18px] cursor-pointer appearance-none border-2 border-gray-400 rounded-full checked:border-[6px] checked:border-[#FF6B35] focus:outline-none focus:ring-0 transition-all"
                                 />
                                 <label
                                   htmlFor="claimsNo"
@@ -247,8 +242,7 @@ const MotorVehicleDetailsComp = () => {
                                   value="yes"
                                   checked={madeClaimsPreviousYear === 'yes'}
                                   onChange={(e) => setMadeClaimsPreviousYear(e.target.value)}
-                                  className="w-4 h-4 text-[#FF6B35] border-gray-300 focus:ring-[#FF6B35] accent-[#FF6B35]"
-                                  style={{ accentColor: '#FF6B35' }}
+                                  className="w-[18px] h-[18px] cursor-pointer appearance-none border-2 border-gray-400 rounded-full checked:border-[6px] checked:border-[#FF6B35] focus:outline-none focus:ring-0 transition-all"
                                 />
                                 <label
                                   htmlFor="claimsYes"

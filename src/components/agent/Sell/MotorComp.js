@@ -71,20 +71,20 @@ const MotorComp = () => {
           <div className="max-w-3xl mx-auto">
             {/* Title */}
             <h1 className="text-[24px] font-medium text-gray-900 mb-8 border-b pb-4 border-gray-200">
-              Create a quote for {vehicleInfo.name}
+              Create a quotes for {isCar ? 'four wheeler' : 'two wheeler'}
             </h1>
 
             {/* Main Card */}
             <div className="bg-white rounded-lg border border-gray-200 p-8 mb-6">
-              {/* Vehicle Icon and Title */}
+              {/* Wheeler Icon and Title */}
               <div className="flex items-center gap-3 mb-8">
                 <img
-                  src={vehicleInfo.icon}
-                  alt={vehicleInfo.name}
+                  src={isCar ? '/categories/car.png' : '/categories/moto.png'}
+                  alt={isCar ? 'Four Wheeler' : 'Two Wheeler'}
                   className="w-10 h-10 object-contain"
                 />
                 <h2 className="text-[18px] font-medium text-gray-900">
-                  {vehicleInfo.name}
+                  {isCar ? 'Four Wheeler' : 'Two Wheeler'}
                 </h2>
               </div>
 
@@ -106,13 +106,13 @@ const MotorComp = () => {
               <div className="flex gap-4 mb-8">
                 <button
                   onClick={() => router.back()}
-                  className="flex-1 px-6 py-3 border border-gray-300 rounded-lg text-[15px] font-medium text-gray-700 hover:bg-gray-50 transition"
+                  className="flex-1 px-6 py-3 border border-[#2D3691] text-[#2D3691] rounded-lg text-[15px] font-medium  hover:bg-gray-50 transition"
                 >
                   Back
                 </button>
                 <button
                   onClick={handleNext}
-                  className="flex-1 px-6 py-3 bg-[#3B4CB8] text-white rounded-lg text-[15px] font-medium hover:bg-[#2f3a8f] transition"
+                  className="flex-1 px-6 py-3 bg-[#2f3a8f] text-white rounded-lg text-[15px] font-medium hover:bg-[#2f3a8f] transition"
                 >
                   Next
                 </button>
